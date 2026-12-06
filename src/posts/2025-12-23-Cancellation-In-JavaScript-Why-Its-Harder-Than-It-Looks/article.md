@@ -423,16 +423,16 @@ async function heavyComputation(signal) {
       return;
     }
     result += i;
-    if (i % 1e6 === 0) await Promise.resolve(); // yield to event loop
+    if (i % 1e6 === 0) await new Promise(resolve => setTimeout(resolve, 0));
   }
   return result;
 }
 ```
 
-- Checking `signal.aborted` lets the function exit early.
-- Yielding occasionally prevents blocking the event loop for too long.
+- Checking signal.aborted lets the function exit early when cancellation has been requested.
+- Yielding to the event loop between chunks allows pending timer and UI event callbacks to run and request cancellation.
 
-This approach **mirrors structured concurrency** in other languages: tasks cooperate with cancellation and remain responsive.
+This approach mirrors cooperative cancellation in other languages: tasks periodically yield control, observe cancellation requests, and exit voluntarily.
 
 #### Designing cancellation-aware APIs
 
