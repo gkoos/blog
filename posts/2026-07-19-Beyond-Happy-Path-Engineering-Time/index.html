@@ -33,7 +33,7 @@
 
 
   <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
-  <link rel="stylesheet" href="/assets/css/styles.css?v=1795732080865" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=1796604691163" />
   <link rel="stylesheet" href="/assets/css/vendor/prism-tomorrow.css" />
   <link rel="stylesheet" href="/assets/css/fix-inline-code.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,7 +142,7 @@
 <pre class="language-text"><code class="language-text">if now() > reservation.expiresAt:
     release(reservation)
 </code></pre>
-<p>In isolation, this is perfectly reasonable. It says what the programmer means, and it is easy to test. Create a reservation, move the clock past the expiration time, and verify that the item is released. Most of the time, production will also be kind enough for this mental model to appear correct.</p>
+<p>In isolation, this is perfectly reasonable. It says what the programmer means, and it is easy to test. Create a reservation, move the clock past the expiration time, and verify that the item is released. Most of the time, production will also be kind enough for this mental model to appear correct. (If you write that test in JavaScript with fake timers, <a href="/posts/2026-12-07-Your-Test-Clock-Is-Lying-to-You/">Your Test Clock Is Lying to You</a> follows this same reservation and shows which parts of its production behavior such a test leaves out.)</p>
 <p>The hidden assumptions start to surface once the system grows beyond that clean timeline. The code assumes that <code>now()</code> means the same thing wherever the decision runs. It assumes the stored timestamp still has the meaning the writer intended. It assumes the expiration job runs after the events it is judging, and that sorting records by timestamp tells the same story as the business process. The happy path still has value, but it is quiet about how much agreement it needs from the clocks, schedulers, databases, and workers around it.</p>
 <h2 id="reality" tabindex="-1"><a class="header-anchor" href="#reality">Reality</a></h2>
 <p>The first crack in the model is that <strong>time is not a single tool</strong>. A program may use the same type, the same column, or the same word for several different questions: how long did this take, when did the user do this, which update should win, is this reservation still valid, what business day does this event belong to? Those questions look related because they all involve time, but they are not the same engineering problem.</p>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Test Clock Is Lying to You</title>
+  <meta name="description" content="Fake timers can make JavaScript tests fast and deterministic while leaving the real execution assumptions untested. See how Vitest controls clocks, promises, and scheduled work.">
+
+  <!-- Facebook Meta Tags -->
+  <meta property="og:url" content="https://gaborkoos.com">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your Test Clock Is Lying to You">
+  <meta property="og:description" content="Fake timers can make JavaScript tests fast and deterministic while leaving the real execution assumptions untested. See how Vitest controls clocks, promises, and scheduled work.">
+  <meta property="og:image" content="https://opengraph.b-cdn.net/production/images/74740c4e-d40d-49be-83fb-7170084dbda1.png?token=3Pxj4Ccc7Z93zXgN6-HhJM8U3lpcnqtTs8xNIPoUzF4&height=614&width=620&expires=33290472379">
+
+  <!-- Twitter Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="gaborkoos.com">
+  <meta property="twitter:url" content="https://gaborkoos.com">
+  <meta name="twitter:title" content="Your Test Clock Is Lying to You">
+  <meta name="twitter:description" content="Fake timers can make JavaScript tests fast and deterministic while leaving the real execution assumptions untested. See how Vitest controls clocks, promises, and scheduled work.">
+  <meta name="twitter:image" content="https://opengraph.b-cdn.net/production/images/74740c4e-d40d-49be-83fb-7170084dbda1.png?token=3Pxj4Ccc7Z93zXgN6-HhJM8U3lpcnqtTs8xNIPoUzF4&height=614&width=620&expires=33290472379">
+
+  <!-- Meta Tags Generated via https://www.opengraph.xyz -->
+
+  <!-- Analytics -->
+  <script data-goatcounter="https://gkoos.goatcounter.com/count"  async src="//gc.zgo.at/count.js"></script>
+
+  
+  
+  
+
+
+
+  <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=1796604691163" />
+  <link rel="stylesheet" href="/assets/css/vendor/prism-tomorrow.css" />
+  <link rel="stylesheet" href="/assets/css/fix-inline-code.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/assets/css/fix-katex.css">
+
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-['Inter',system-ui,sans-serif] antialiased leading-relaxed">
+  <!-- Header/Navigation with Theme Switcher -->
+  <header class="border-b border-gray-100 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 sticky top-0 z-10 transition-colors">
+    <div class="max-w-4xl mx-auto px-6 py-6">
+      <nav>
+        <div class="flex items-center justify-between">
+          <div>
+            <a href="/" class="text-base sm:text-xl font-semibold text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+              a developer blog
+            </a>
+          </div>
+          <!-- Search -->
+          <form action="/search" method="get" role="search" class="flex-1 min-w-0 max-w-xs mx-2 sm:mx-4">
+            <label for="header-search" class="sr-only">Search</label>
+            <input id="header-search" type="search" name="q" placeholder="Search…" autocomplete="off"
+              class="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-1.5 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors" />
+          </form>
+          <div class="flex items-center space-x-4">
+            <!-- Theme Switcher Button (always visible) -->
+            <button id="theme-toggle" aria-label="Toggle dark mode" class="p-2 rounded focus:outline-none bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 transition-colors" style="display:inline-block;">
+              <span id="theme-toggle-light" style="display:none">🌞</span>
+              <span id="theme-toggle-dark" style="display:none">🌙</span>
+            </button>
+            <!-- Hamburger Menu Button (mobile only) -->
+            <button id="mobile-menu-toggle" aria-label="Toggle menu" class="md:hidden p-2 rounded focus:outline-none text-gray-700 dark:text-gray-200">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Navigation Links -->
+        <div id="mobile-menu" class="hidden md:flex md:items-center md:space-x-6 md:mt-0 mt-4 flex-col md:flex-row space-y-2 md:space-y-0">
+          <a href="/" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Home</a>
+          <a href="/series" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Series</a>
+          <a href="https://gaborkoos.com" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">About</a>
+          <a href="/publications" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Publications</a>
+          <a href="/code" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Code</a>
+          <a href="/consulting" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Consulting</a>
+          <a href="/categories" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Categories</a>
+          <a href="https://gaborkoos.substack.com" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Newsletter</a>
+          <a href="/feed.xml" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">RSS</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+
+  <main class="max-w-4xl mx-auto px-6 py-12 transition-colors">
+  <div class="prose prose-lg prose-gray dark:prose-invert max-w-none" data-pagefind-body>
+    
+<article>
+  <h1 class="text-3xl font-bold mb-4">Your Test Clock Is Lying to You</h1>
+  <div class="flex items-center space-x-4 text-sm text-gray-500 mb-6">
+    <time datetime="2026-12-07T00:00:00.000Z" data-pagefind-meta="date:2026-12-07T00:00:00.000Z">Mon Dec 07 2026</time>
+    
+    
+      <span class="text-gray-300">•</span>
+      <div class="flex flex-wrap gap-2" data-pagefind-ignore>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">tutorials</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">javascript</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">testing</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">vitest</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">timing</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">... is lying to you</div>
+        
+      </div>
+    
+  </div>
+  <div class="prose dark:prose-invert max-w-none">
+    <p>Let's say you have a reservation system for an e-commerce checkout. The system can reserve an item for fifteen minutes while payment completes. If the payment is not completed in time, a background worker releases the inventory. This is the checkout from <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/">Beyond Happy Path Engineering: Time</a>, which follows the same reservation through production, where machines disagree about the current time and scheduled work runs late, and shows how to design the code so it stays correct anyway. That article covers the production side, and this one covers the testing side of the same problem, so the sections below link back to it wherever the production behavior matters. If you want to test this behavior, you probably don't want to actually wait fifteen minutes in real time: apart from making the suite slow and inconvenient, a real-time test would leave many details to the machine's timing and load, including when the worker starts, how the promise for payment settles, and whether the timer callback has already run. <strong>Fake timers</strong> give the test a controlled clock and scheduler, so it can execute this scenario quickly and make the relevant time transitions repeatable. The speed is useful, but advancing the fake clock doesn't necessarily reproduce the exact sequence of worker execution, asynchronous payment, and state changes you'd expect in production. In this article, we'll explore how <a href="https://vitest.dev/">Vitest</a>'s fake timers interact with the clock, the scheduler, and asynchronous work, and how to write tests that reveal the real behavior of your reservation system.</p>
+<h2 id="changing-the-clock-does-not-run-the-work" tabindex="-1"><a class="header-anchor" href="#changing-the-clock-does-not-run-the-work">Changing the clock does not run the work</a></h2>
+<p>To test the reservation with fake timers, we first need to know what they replace, and that depends on how the reservation code reads time. The expiration deadline is a wall-clock timestamp from <code>Date.now()</code>, because it is stored with the reservation and has to mean the same thing to every process that reads it. The hold duration we record for metrics is elapsed time, so it comes from <code>performance.now()</code>, which keeps moving forward even when the system clock is corrected. <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#choose-the-clock-for-the-question">Beyond Happy Path Engineering: Time</a> explains why these are separate questions. A minimal version of the reservation module, with a worker that looks for expired reservations once a minute, looks like this:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">const</span> <span class="token constant">HOLD_MS</span> <span class="token operator">=</span> <span class="token number">15</span> <span class="token operator">*</span> <span class="token number">60_000</span><span class="token punctuation">;</span>
+
+<span class="token keyword">type</span> <span class="token class-name">Reservation</span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+  state<span class="token operator">:</span> <span class="token string">"reserved"</span> <span class="token operator">|</span> <span class="token string">"completed"</span> <span class="token operator">|</span> <span class="token string">"expired"</span><span class="token punctuation">;</span>
+  expiresAt<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">;</span>
+  heldSince<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> Reservation <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    state<span class="token operator">:</span> <span class="token string">"reserved"</span><span class="token punctuation">,</span>
+    expiresAt<span class="token operator">:</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token constant">HOLD_MS</span><span class="token punctuation">,</span>
+    heldSince<span class="token operator">:</span> performance<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token operator">:</span> Reservation<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">>=</span> reservation<span class="token punctuation">.</span>expiresAt<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">holdDurationMs</span><span class="token punctuation">(</span>reservation<span class="token operator">:</span> Reservation<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> performance<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-</span> reservation<span class="token punctuation">.</span>heldSince<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span>reservations<span class="token operator">:</span> Reservation<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token function">setInterval</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> reservation <span class="token keyword">of</span> reservations<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state <span class="token operator">===</span> <span class="token string">"reserved"</span> <span class="token operator">&amp;&amp;</span> <span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        reservation<span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token string">"expired"</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Each part of this module depends on a different mechanism, and the fake timers do not treat these the same way. The table shows what moves each of them in a test:</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Used in the module for</th>
+<th>Effect of the fake timers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Date.now()</code></td>
+<td>the deadline in <code>expiresAt</code></td>
+<td>moves with <code>vi.setSystemTime()</code> and with timer advancement</td>
+</tr>
+<tr>
+<td><code>performance.now()</code></td>
+<td>the hold duration</td>
+<td>moves only with timer advancement</td>
+</tr>
+<tr>
+<td><code>setInterval()</code></td>
+<td>the expiration worker</td>
+<td>runs its callback only when the timers are advanced</td>
+</tr>
+<tr>
+<td>promise continuations</td>
+<td>asynchronous work inside callbacks</td>
+<td>get a chance to run between callbacks only with the <code>...Async</code> advancement methods, covered in the next section</td>
+</tr>
+</tbody>
+</table>
+<p>In Vitest 5.1.2, <code>vi.useFakeTimers()</code> replaces the timer functions and both clocks by default, but replacing them does not keep them in step. <code>vi.setSystemTime()</code> changes the value <code>Date.now()</code> returns and leaves everything else alone, while advancing the timers moves both clocks forward and runs every callback that falls due on the way. The following two tests start from the same reservation and differ only in how they make sixteen minutes pass:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">import</span> <span class="token punctuation">{</span> afterEach<span class="token punctuation">,</span> expect<span class="token punctuation">,</span> test<span class="token punctuation">,</span> vi <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vitest"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> holdDurationMs<span class="token punctuation">,</span> isPastDeadline<span class="token punctuation">,</span> reserveItem<span class="token punctuation">,</span> startExpirationWorker <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./reservation"</span><span class="token punctuation">;</span>
+
+<span class="token function">afterEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">clearAllTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  vi<span class="token punctuation">.</span><span class="token function">useRealTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"setting the clock does not run the worker"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span><span class="token punctuation">[</span>reservation<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  vi<span class="token punctuation">.</span><span class="token function">setSystemTime</span><span class="token punctuation">(</span>Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">16</span> <span class="token operator">*</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">holdDurationMs</span><span class="token punctuation">(</span>reservation<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"reserved"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"advancing the timers runs the worker"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span><span class="token punctuation">[</span>reservation<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">16</span> <span class="token operator">*</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">holdDurationMs</span><span class="token punctuation">(</span>reservation<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token number">16</span> <span class="token operator">*</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"expired"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Both tests pass. In the first one, <code>Date.now()</code> is a minute past the deadline, so <code>isPastDeadline()</code> reports the reservation as expired, but the worker never ran and the reservation is still <code>reserved</code>. The hold duration is still zero because <code>setSystemTime()</code> did not move <code>performance.now()</code>, so the deadline and the metric now disagree about how long the item has been held. The second test moves both clocks together and lets the worker run sixteen times, so the reservation expires the way it would in production while the worker keeps running on schedule.</p>
+<p>Use <code>vi.setSystemTime()</code> when a test needs a particular wall-clock moment, for example a reservation created just before midnight, and advance the timers when the test needs scheduled code to run. A test that only sets the clock checks the deadline arithmetic without ever exercising the worker, and its assertions about <code>isPastDeadline()</code> still pass, which makes the gap easy to miss.</p>
+<h2 id="your-timers-advanced-your-promises-did-not" tabindex="-1"><a class="header-anchor" href="#your-timers-advanced-your-promises-did-not">Your timers advanced, your promises did not</a></h2>
+<p>The worker is not the only timed code in the reservation flow. Payment goes through an external gateway, and a checkout that gives up on the first transient failure loses sales, so the module retries the authorization once after a one-second delay:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">retry</span><span class="token punctuation">(</span><span class="token function-variable function">operation</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">try</span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">operation</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token keyword">new</span> <span class="token class-name"><span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span></span><span class="token punctuation">(</span><span class="token punctuation">(</span>resolve<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">setTimeout</span><span class="token punctuation">(</span>resolve<span class="token punctuation">,</span> <span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">await</span> <span class="token function">operation</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">completePayment</span><span class="token punctuation">(</span>
+  reservation<span class="token operator">:</span> Reservation<span class="token punctuation">,</span>
+  <span class="token function-variable function">authorize</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">await</span> <span class="token function">retry</span><span class="token punctuation">(</span>authorize<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  reservation<span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token string">"completed"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>The retry timer does not exist yet when <code>completePayment()</code> hands its promise back to the caller. <code>authorize()</code> rejects first, and the <code>catch</code> block that calls <code>setTimeout()</code> runs later as a promise continuation, after the calling code has already moved on. A test that starts the payment and then advances the clock synchronously therefore reaches the timer before the timer has been created:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"synchronous advancement runs before the retry timer exists"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> attempts <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token function-variable function">authorize</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    attempts<span class="token operator">++</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>attempts <span class="token operator">===</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">"gateway timeout"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">void</span> <span class="token function">completePayment</span><span class="token punctuation">(</span>reservation<span class="token punctuation">,</span> authorize<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTime</span><span class="token punctuation">(</span><span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> <span class="token builtin">Promise</span><span class="token punctuation">.</span><span class="token function">resolve</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span>attempts<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>vi<span class="token punctuation">.</span><span class="token function">getTimerCount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"reserved"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>The assertions describe a payment that will never finish. When <code>vi.advanceTimersByTime()</code> ran, the only pending work was the rejection continuation, which a synchronous advance does not run, so there was no timer to fire. The <code>await</code> afterwards let the <code>catch</code> block run and schedule the retry one second after a fake time that nothing will move again, which is why one timer is still pending and the reservation is still <code>reserved</code>. Awaiting the payment at this point would leave the test waiting until it times out. The usual workaround is to let the continuation run before advancing the clock:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"flushing once before advancing"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> attempts <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token function-variable function">authorize</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    attempts<span class="token operator">++</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>attempts <span class="token operator">===</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">"gateway timeout"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> payment <span class="token operator">=</span> <span class="token function">completePayment</span><span class="token punctuation">(</span>reservation<span class="token punctuation">,</span> authorize<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> <span class="token builtin">Promise</span><span class="token punctuation">.</span><span class="token function">resolve</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTime</span><span class="token punctuation">(</span><span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> payment<span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span>attempts<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"completed"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>This test passes, but only because one <code>await Promise.resolve()</code> happens to give the rejection exactly enough time to reach the <code>catch</code> block. If <code>authorize()</code> loads a payment token before it calls the gateway, the rejection needs one more turn of the microtask queue, the single flush is no longer enough, and the same test times out after Vitest's default five seconds:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">const</span> <span class="token function-variable function">loadPaymentToken</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token string">"token"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">authorize</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  attempts<span class="token operator">++</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> <span class="token function">loadPaymentToken</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>attempts <span class="token operator">===</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">"gateway timeout"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>A fixed number of flushes encodes how many <code>await</code> steps the code under test happens to contain, so a refactoring that does not change the payment behavior at all can still break the test. Counting promise turns also tells you nothing about <code>process.nextTick()</code> callbacks, which Node.js keeps in a queue of their own and which Vitest's default fake timers leave real, along with <code>queueMicrotask()</code>.</p>
+<p><code>vi.advanceTimersByTimeAsync()</code> removes the guesswork, because it lets pending promise callbacks run before it fires each timer. The rejection reaches the <code>catch</code> block and schedules the retry inside the window being advanced, and the second attempt runs:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"asynchronous advancement runs the retry"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> attempts <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token function-variable function">authorize</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    attempts<span class="token operator">++</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>attempts <span class="token operator">===</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">"gateway timeout"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> payment <span class="token operator">=</span> <span class="token function">completePayment</span><span class="token punctuation">(</span>reservation<span class="token punctuation">,</span> authorize<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> payment<span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span>attempts<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"completed"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>This test passes with both versions of <code>authorize()</code>, since it no longer depends on how many steps the rejection takes to arrive. The asynchronous methods still control only the work that runs through fake timers and promise callbacks. A gateway call that goes over a real network finishes when the network answers, whatever the fake clock says, so the test has to stub the gateway, as these tests do, or await the real call. <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#use-monotonic-time-for-durations-and-deadlines">Beyond Happy Path Engineering: Time</a> treats the retry delay as an elapsed-time budget, and a fake-timer test can only check that budget after the failure that starts it has actually run.</p>
+<h2 id="the-code-can-hold-on-to-the-real-clock" tabindex="-1"><a class="header-anchor" href="#the-code-can-hold-on-to-the-real-clock">The code can hold on to the real clock</a></h2>
+<p>Fake timers take effect when <code>vi.useFakeTimers()</code> runs, by replacing the global <code>Date</code> and the timer functions with fake versions. Code that keeps its own reference to the original function, or that computes a value before that moment, never sees the replacement. The imports at the top of a test file are evaluated before any test runs, so everything a module does at the top level happens against the real clock. Suppose someone shortens the deadline check in the reservation module with an alias:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">const</span> now <span class="token operator">=</span> Date<span class="token punctuation">.</span>now<span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token operator">:</span> Reservation<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">>=</span> reservation<span class="token punctuation">.</span>expiresAt<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>With this version, the &quot;advancing the timers runs the worker&quot; test from earlier fails with <code>expected 'reserved' to be 'expired'</code>. The worker runs sixteen times, but every check calls the original <code>Date.now</code> that <code>now</code> copied when the module was loaded, and that function reads the real system clock, which has moved only a few milliseconds during the test. The deadline itself came from the fake clock, because <code>reserveItem()</code> writes <code>Date.now()</code> and looks up the global on every call. <code>vi.spyOn(Date, &quot;now&quot;)</code> has the same blind spot, since it replaces the <code>now</code> property on <code>Date</code> and leaves the copied function alone. <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#clocks-drift-and-disagree">Clocks drift and disagree</a> describes checkout and the expiration worker disagreeing about the time on different machines, and a copied reference produces the same disagreement inside a single test process.</p>
+<p>Values computed at import time have the same problem in a different form. The checkout keeps item prices in a module-level cache that it refreshes once a minute:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">const</span> priceCache <span class="token operator">=</span> <span class="token punctuation">{</span>
+  prices<span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">Map<span class="token operator">&lt;</span><span class="token builtin">string</span><span class="token punctuation">,</span> <span class="token builtin">number</span><span class="token operator">></span></span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  refreshAt<span class="token operator">:</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">60_000</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">pricesAreStale</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">>=</span> priceCache<span class="token punctuation">.</span>refreshAt<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p><code>refreshAt</code> is set from the real clock when the module loads, and nothing recomputes it when a test changes the time. Vitest starts the fake clock at the real current time, so a test that does not pin the date starts with a fresh cache, but a test that pins the date for repeatable results sees prices that went stale years before the test started:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"a pinned date makes the import-time cache stale"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  vi<span class="token punctuation">.</span><span class="token function">setSystemTime</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token string">"2030-01-01T00:00:00Z"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">pricesAreStale</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>The same goes for a singleton client or any other object that records a timestamp when it is created, whose age in a test depends on the real time at which its module was imported rather than on anything the test controls. Passing the clock in as a parameter makes the dependency visible:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">isPastDeadline</span><span class="token punctuation">(</span>
+  reservation<span class="token operator">:</span> Reservation<span class="token punctuation">,</span>
+  <span class="token function-variable function">now</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">number</span> <span class="token operator">=</span> Date<span class="token punctuation">.</span>now<span class="token punctuation">,</span>
+<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">>=</span> reservation<span class="token punctuation">.</span>expiresAt<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>The default value is evaluated on every call that omits the argument, so production code and tests with fake timers get the current global <code>Date.now</code>, while a unit test of the deadline can pass a clock of its own without installing fake timers at all, for example <code>isPastDeadline(reservation, () =&gt; reservation.expiresAt)</code>. Injecting the clock decides what the comparison sees, but it does not run anything. The worker still runs on <code>setInterval()</code>, so a test of the expiration itself still needs the fake timers from the previous sections.</p>
+<h2 id="when-the-worker-misses-its-runs" tabindex="-1"><a class="header-anchor" href="#when-the-worker-misses-its-runs">When the worker misses its runs</a></h2>
+<p>The &quot;advancing the timers runs the worker&quot; test from the first section advances the fake clock by sixteen minutes and checks that the reservation expired. On the way, the fake scheduler runs the worker's callback at every minute mark, sixteen times in total, exactly when each run falls due. That is one possible history of those sixteen minutes. A production worker can also be stopped by a deploy or a failover and come back late, and the reservation then lives through a different sequence of events that ends at the same timestamp:</p>
+<p><strong>History A: the worker keeps running</strong></p>
+<ul>
+<li>10:00: the reservation is created.</li>
+<li>10:01 to 10:14: each run finds nothing to expire.</li>
+<li>10:15: the run expires the reservation.</li>
+<li>10:16: the test observes the expired state.</li>
+</ul>
+<p><strong>History B: the worker is unavailable</strong></p>
+<ul>
+<li>10:00: the reservation is created.</li>
+<li>10:01: the worker runs once and then stops.</li>
+<li>10:15: the reservation passes its deadline, but no worker is running.</li>
+<li>10:16: the worker restarts.</li>
+<li>10:17: its first run finds a reservation that has been overdue for two minutes.</li>
+</ul>
+<p><a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#scheduled-work-is-still-work">Scheduled work is still work</a> describes what History B looks like in production, with missed intervals followed by a catch-up run, and the happy-path test only ever produces History A. A common optimization is to look only at reservations whose deadline passed since the previous run, so the worker does not scan every reservation once a minute:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span>reservations<span class="token operator">:</span> Reservation<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">let</span> lastRun <span class="token operator">=</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token function">setInterval</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> now <span class="token operator">=</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> reservation <span class="token keyword">of</span> reservations<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>
+        reservation<span class="token punctuation">.</span>state <span class="token operator">===</span> <span class="token string">"reserved"</span> <span class="token operator">&amp;&amp;</span>
+        reservation<span class="token punctuation">.</span>expiresAt <span class="token operator">></span> lastRun <span class="token operator">&amp;&amp;</span>
+        reservation<span class="token punctuation">.</span>expiresAt <span class="token operator">&lt;=</span> now
+      <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        reservation<span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token string">"expired"</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    lastRun <span class="token operator">=</span> now<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>This version passes the sixteen-minute test, because in History A every deadline falls inside exactly one window. To produce History B, the test has to keep the worker from running while the clock moves past the deadline, and the most direct way to do that is to stop the interval and start a new worker later, the way a restarted process would:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"the worker catches up after missing its runs"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> worker <span class="token operator">=</span> <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span><span class="token punctuation">[</span>reservation<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">clearInterval</span><span class="token punctuation">(</span>worker<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">15</span> <span class="token operator">*</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span><span class="token punctuation">[</span>reservation<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"expired"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Against the windowed worker, this test fails with <code>expected 'reserved' to be 'expired'</code>. The restarted worker sets <code>lastRun</code> to 10:16, so a reservation that expired at 10:15 never falls inside any window and stays reserved forever, holding inventory that nobody can buy. The worker from the first section, which checks every reserved reservation against its deadline, passes both tests.</p>
+<p>The catch-up run also meets reservations that changed while the worker was away. If the customer pays at 10:14, the reservation is <code>completed</code> by the time the worker returns, even though its deadline is now in the past. <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#expiration-is-a-state-transition">Expiration is a state transition</a> argues that the worker should only move a reservation that is still <code>reserved</code>, and <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#let-the-state-owner-decide-competing-writes">Let the state owner decide competing writes</a> covers how a real system enforces that. In the test, the payment goes in the middle of the outage:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"a payment made during the outage survives the catch-up run"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">useFakeTimers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> worker <span class="token operator">=</span> <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span><span class="token punctuation">[</span>reservation<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">clearInterval</span><span class="token punctuation">(</span>worker<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">13</span> <span class="token operator">*</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> <span class="token function">completePayment</span><span class="token punctuation">(</span>reservation<span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">2</span> <span class="token operator">*</span> <span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span><span class="token punctuation">[</span>reservation<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">advanceTimersByTimeAsync</span><span class="token punctuation">(</span><span class="token number">60_000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"completed"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>The worker from the first section passes, because its <code>reservation.state === &quot;reserved&quot;</code> check skips the paid reservation. Remove that check and keep only the deadline comparison, and this test fails with <code>expected 'expired' to be 'completed'</code>, while the sixteen-minute test still passes, since nothing in History A changes the reservation before the worker reaches it.</p>
+<p>The original test was correct about what it covered: it showed that the reservation expires when the worker runs on schedule and nothing else happens in between. But it said nothing about a worker that comes back late, or about a reservation that changed state while the worker was away, which is why it passed against both of the broken workers above.</p>
+<h2 id="testing-time-without-testing-a-fantasy" tabindex="-1"><a class="header-anchor" href="#testing-time-without-testing-a-fantasy">Testing time without testing a fantasy</a></h2>
+<p>Each test in this article controls time in a different way, and each one establishes something different about the reservation. The choice of mechanism therefore starts from the property the test is supposed to prove:</p>
+<table>
+<thead>
+<tr>
+<th>What the test should establish</th>
+<th>How the test controls time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the deadline comparison is right</td>
+<td>pass a clock to <code>isPastDeadline()</code></td>
+</tr>
+<tr>
+<td>a scheduled callback runs</td>
+<td>fake timers, advanced with the <code>...Async</code> methods whenever promises are involved</td>
+</tr>
+<tr>
+<td>the worker recovers after missed runs</td>
+<td>stop the worker, advance the clock, start a new worker</td>
+</tr>
+<tr>
+<td>expiration respects a competing transition</td>
+<td>change the state while the worker is stopped, then let it run</td>
+</tr>
+<tr>
+<td>the worker runs in the real process</td>
+<td>a few tests with real timers and a short interval</td>
+</tr>
+</tbody>
+</table>
+<p>The deadline boundary is the cheapest of these to cover, and an injected clock reaches it without any fake timers. Checking one millisecond before <code>expiresAt</code> and <code>expiresAt</code> itself fixes whether the deadline counts as already expired, a question the sixteen-minute test never asks, since it passes just as well when <code>isPastDeadline()</code> uses <code>&gt;</code> instead of <code>&gt;=</code>:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"the deadline itself counts as expired"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> reservation<span class="token punctuation">.</span>expiresAt <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> reservation<span class="token punctuation">.</span>expiresAt<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>The opposite mistake is to control so much that the test no longer runs the code it is about. A test that stubs the gateway and then sets <code>reservation.state = &quot;expired&quot;</code> by hand, instead of letting the worker run, checks only its own assumption about what the worker does. Stub the parts the test cannot control, such as the payment gateway, and let the reservation code make its own decisions. <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#make-expiration-safe-to-retry-and-possible-to-repair">Make expiration safe to retry and possible to repair</a> requires that repeating an expiration attempt is harmless whatever state the reservation has reached, and each of those states translates into a test of the kind shown in the previous section, with the worker stopped and restarted around the state change.</p>
+<p>Fake timers say nothing about the parts of the system that run on real time, such as the database the production worker reads or the process that hosts the interval. A few tests with real timers cover that, as long as they wait for an observable result instead of sleeping for a guessed duration. With the interval as a parameter that defaults to one minute, the worker can run every 20 milliseconds in a test:</p>
+<pre class="language-ts"><code class="language-ts"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span>
+  reservations<span class="token operator">:</span> Reservation<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+  intervalMs <span class="token operator">=</span> <span class="token number">60_000</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token function">setInterval</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> reservation <span class="token keyword">of</span> reservations<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state <span class="token operator">===</span> <span class="token string">"reserved"</span> <span class="token operator">&amp;&amp;</span> <span class="token function">isPastDeadline</span><span class="token punctuation">(</span>reservation<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        reservation<span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token string">"expired"</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> intervalMs<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"the worker expires a reservation with real timers"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> reservation <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token operator">...</span><span class="token function">reserveItem</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> expiresAt<span class="token operator">:</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">50</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> worker <span class="token operator">=</span> <span class="token function">startExpirationWorker</span><span class="token punctuation">(</span><span class="token punctuation">[</span>reservation<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">await</span> vi<span class="token punctuation">.</span><span class="token function">waitFor</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">expect</span><span class="token punctuation">(</span>reservation<span class="token punctuation">.</span>state<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"expired"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    timeout<span class="token operator">:</span> <span class="token number">1000</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">clearInterval</span><span class="token punctuation">(</span>worker<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p><code>vi.waitFor()</code> calls the assertion repeatedly until it passes or the timeout runs out, so the test finishes as soon as the worker has done its job, which took about a tenth of a second here, and fails with the last assertion error if the worker never gets there. The production worker in <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/#design-scheduled-jobs-as-workflows">Design scheduled jobs as workflows</a> claims bounded batches and records its progress in the database, and those claims and checkpoints are what such integration tests should exercise, while the fake-timer tests keep covering the histories that real time cannot produce on demand.</p>
+<h2 id="conclusion" tabindex="-1"><a class="header-anchor" href="#conclusion">Conclusion</a></h2>
+<p>The sixteen-minute test from the first section was fast and repeatable, and it still passed against a worker that loses reservations after a restart and against one that expires orders the customer has already paid for. The fake clock behaved correctly the whole time. The test picked one sequence of events, a worker that never missed a run and a reservation that nothing touched in the meantime, and treated it as the way production behaves. <a href="/posts/2026-07-19-Beyond-Happy-Path-Engineering-Time/">Beyond Happy Path Engineering: Time</a> argues that production code has to account for different clocks and for work that runs late. A test has to put the code through those conditions on purpose, because advancing a timestamp does not produce them by itself.</p>
+<blockquote>
+<p>Fake timers make time predictable. They don't make your assumptions about time correct.</p>
+</blockquote>
+<p>Other posts in the series:</p>
+<ul>
+<li><a href="/posts/2026-03-28-Your-Debounce-Is-Lying-to-You/">Your Debounce Is Lying to You</a></li>
+<li><a href="/posts/2026-03-31-Your-Throttling-Is-Lying-to-You/">Your Throttling Is Lying to You</a></li>
+<li><a href="/posts/2026-04-19-Your-HTTP-Client-Is-Lying-to-You/">Your HTTP Client Is Lying to You</a></li>
+<li><a href="/posts/2026-05-09-Your-Recursion-Is-Lying-to-You/">Your Recursion Is Lying to You</a></li>
+<li><a href="/posts/2026-06-11-Your-Package-Manager-Is-Lying-to-You/">Your Package Manager Is Lying to You</a></li>
+<li><a href="/posts/2026-06-28-Your-Console-Is-Lying-to_You/">Your console.log Is Lying to You</a></li>
+<li><a href="/posts/2026-07-21-Your-JS-Date-Is-Lying-to-You/">Your JS Date Is Lying to You</a></li>
+<li><a href="/posts/2026-08-03-Your-JSON-Is-Lying-to-You/">Your JSON Is Lying to You</a></li>
+<li><a href="/posts/2026-08-14-Your-Modules-Are-Lying-to-You/">Your Modules Are Lying to You</a></li>
+<li><a href="/posts/2026-09-04-Your-typeof-Is-Lying-to-You/">Your typeof Is Lying to You</a></li>
+<li><a href="/posts/2026-11-12-Your-JS-Error-Is-Lying-to-You/">Your JS Error Is Lying to You</a></li>
+</ul>
+
+  </div>
+</article>
+
+  </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-100 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 mt-20 transition-colors">
+    <div class="max-w-4xl mx-auto px-6 py-12">
+      <div class="text-center text-sm text-gray-600 dark:text-gray-300">
+        Subscribe to the newsletter:
+        <iframe src="https://gaborkoos.substack.com/embed?transparent=1" width="480" height="320" style="border: 0; background: transparent; display: block; margin: 0 auto; width: min(480px, 100%); max-width: 100%;" frameborder="0" scrolling="no"></iframe>
+        <p>&copy; <span id="footer-year"></span> Gabor Koos</p>
+      </div>
+    </div>
+  </footer>
+  <!-- Theme Switcher & Mobile Menu Script -->
+  <script>
+    // Footer year
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+    
+    // Theme switcher logic
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const lightIcon = document.getElementById('theme-toggle-light');
+    const darkIcon = document.getElementById('theme-toggle-dark');
+    function setTheme(mode) {
+      if (mode === 'dark') {
+        root.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        darkIcon.style.display = 'none';
+        lightIcon.style.display = '';
+      } else {
+        root.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        darkIcon.style.display = '';
+        lightIcon.style.display = 'none';
+      }
+    }
+    // Initial theme
+    const userTheme = localStorage.getItem('theme');
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (userTheme === 'dark' || (!userTheme && systemDark)) {
+      setTheme('dark');
+    } else {
+      setTheme('light');
+    }
+    // Button is always visible; only icons are toggled
+    themeToggle.addEventListener('click', () => {
+      if (root.classList.contains('dark')) {
+        setTheme('light');
+      } else {
+        setTheme('dark');
+      }
+    });
+
+    // Mobile menu toggle
+    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    
+    mobileMenuToggle.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (isHidden) {
+        mobileMenu.classList.remove('hidden');
+        mobileMenu.classList.add('flex');
+        hamburgerIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+      } else {
+        mobileMenu.classList.add('hidden');
+        mobileMenu.classList.remove('flex');
+        hamburgerIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('pre code').forEach(function (codeBlock) {
+    var pre = codeBlock.parentNode;
+    pre.style.position = 'relative';
+    pre.style.overflow = 'auto';
+
+    var button = document.createElement('button');
+    button.className = 'copy-btn';
+    button.type = 'button';
+    button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    button.style = 'position:absolute;top:0.2em;right:0.2em;padding:0.05em 0.05em;width:1.2em;height:1.2em;display:flex;align-items:center;justify-content:center;background:#eee;border-radius:0.2em;border:none;cursor:pointer;z-index:1;opacity:0.7;box-shadow:0 2px 8px rgba(0,0,0,0.08);transition:opacity 0.2s;pointer-events:auto;';
+    button.onmouseenter = function() { button.style.opacity = '1'; };
+    button.onmouseleave = function() { button.style.opacity = '0.7'; };
+    pre.appendChild(button);
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(codeBlock.innerText);
+      var original = button.innerHTML;
+      button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      setTimeout(function () {
+        button.innerHTML = original;
+      }, 1200);
+    });
+  });
+});
+</script>
+
+</body>
+</html>

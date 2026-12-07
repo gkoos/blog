@@ -33,7 +33,7 @@
 
 
   <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
-  <link rel="stylesheet" href="/assets/css/styles.css?v=1795732080865" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=1796604691163" />
   <link rel="stylesheet" href="/assets/css/vendor/prism-tomorrow.css" />
   <link rel="stylesheet" href="/assets/css/fix-inline-code.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -400,16 +400,16 @@ controller<span class="token punctuation">.</span><span class="token function">a
       <span class="token keyword">return</span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span>
     result <span class="token operator">+=</span> i<span class="token punctuation">;</span>
-    <span class="token keyword">if</span> <span class="token punctuation">(</span>i <span class="token operator">%</span> <span class="token number">1e6</span> <span class="token operator">===</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token keyword">await</span> Promise<span class="token punctuation">.</span><span class="token function">resolve</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// yield to event loop</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>i <span class="token operator">%</span> <span class="token number">1e6</span> <span class="token operator">===</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token keyword">await</span> <span class="token keyword">new</span> <span class="token class-name">Promise</span><span class="token punctuation">(</span><span class="token parameter">resolve</span> <span class="token operator">=></span> <span class="token function">setTimeout</span><span class="token punctuation">(</span>resolve<span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
   <span class="token keyword">return</span> result<span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
 <ul>
-<li>Checking <code>signal.aborted</code> lets the function exit early.</li>
-<li>Yielding occasionally prevents blocking the event loop for too long.</li>
+<li>Checking signal.aborted lets the function exit early when cancellation has been requested.</li>
+<li>Yielding to the event loop between chunks allows pending timer and UI event callbacks to run and request cancellation.</li>
 </ul>
-<p>This approach <strong>mirrors structured concurrency</strong> in other languages: tasks cooperate with cancellation and remain responsive.</p>
+<p>This approach mirrors cooperative cancellation in other languages: tasks periodically yield control, observe cancellation requests, and exit voluntarily.</p>
 <h4 id="designing-cancellation-aware-apis" tabindex="-1"><a class="header-anchor" href="#designing-cancellation-aware-apis">Designing cancellation-aware APIs</a></h4>
 <p>When building libraries or components:</p>
 <ul>

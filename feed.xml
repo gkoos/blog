@@ -1949,5 +1949,29 @@
         
       </item>
     
+      <item>
+        <title>Your Test Clock Is Lying to You</title>
+        <link>https://blog.gaborkoos.com/posts/2026-12-07-Your-Test-Clock-Is-Lying-to-You/</link>
+        <guid>https://blog.gaborkoos.com/posts/2026-12-07-Your-Test-Clock-Is-Lying-to-You/</guid>
+        <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+
+        <description>Fake timers can make JavaScript tests fast and deterministic while leaving the real execution assumptions untested. See how Vitest controls clocks, promises, and scheduled work.</description>
+        
+        <category>tutorials</category>
+        
+        <category>javascript</category>
+        
+        <category>testing</category>
+        
+        <category>vitest</category>
+        
+        <category>timing</category>
+        
+        <category>... is lying to you</category>
+        
+        <category>series--JavaScript Is Lying to You</category>
+        
+      </item>
+    
   </channel>
 </rss>
