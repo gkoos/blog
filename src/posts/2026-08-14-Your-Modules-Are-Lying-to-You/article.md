@@ -851,3 +851,4 @@ The same hidden-assumption pattern appears elsewhere in JavaScript tooling and d
 - [Your JS Date Is Lying to You](/posts/2026-07-21-Your-JS-Date-Is-Lying-to-You/) explores parsing, mutation, timezones, and normalization.
 - [Your JSON Is Lying to You](/posts/2026-08-03-Your-JSON-Is-Lying-to-You/) follows values that change shape while crossing a serialization boundary.
 - [Your JS Error Is Lying to You](/posts/2026-11-12-Your-JS-Error-Is-Lying-to-You/) follows a failure from creation to the log line and shows what each serializer and boundary keeps.
+- [Your Test Clock Is Lying to You](/posts/2026-12-07-Your-Test-Clock-Is-Lying-to-You/) shows what Vitest's fake timers control and which production histories a passing timing test never goes through.

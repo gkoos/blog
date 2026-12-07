@@ -50,7 +50,7 @@ if now() > reservation.expiresAt:
     release(reservation)
 ```
 
-In isolation, this is perfectly reasonable. It says what the programmer means, and it is easy to test. Create a reservation, move the clock past the expiration time, and verify that the item is released. Most of the time, production will also be kind enough for this mental model to appear correct.
+In isolation, this is perfectly reasonable. It says what the programmer means, and it is easy to test. Create a reservation, move the clock past the expiration time, and verify that the item is released. Most of the time, production will also be kind enough for this mental model to appear correct. (If you write that test in JavaScript with fake timers, [Your Test Clock Is Lying to You](/posts/2026-12-07-Your-Test-Clock-Is-Lying-to-You/) follows this same reservation and shows which parts of its production behavior such a test leaves out.)
 
 The hidden assumptions start to surface once the system grows beyond that clean timeline. The code assumes that `now()` means the same thing wherever the decision runs. It assumes the stored timestamp still has the meaning the writer intended. It assumes the expiration job runs after the events it is judging, and that sorting records by timestamp tells the same story as the business process. The happy path still has value, but it is quiet about how much agreement it needs from the clocks, schedulers, databases, and workers around it.
 

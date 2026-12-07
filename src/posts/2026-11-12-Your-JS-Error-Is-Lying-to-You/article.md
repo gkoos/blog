@@ -1715,3 +1715,4 @@ JavaScript has many other places where an abstraction promises more than it deli
 - [Your JSON Is Lying to You](/posts/2026-08-03-Your-JSON-Is-Lying-to-You/)
 - [Your Modules Are Lying to You](/posts/2026-08-14-Your-Modules-Are-Lying-to-You/)
 - [Your typeof Is Lying to You](/posts/2026-09-04-Your-typeof-Is-Lying-to-You/)
+- [Your Test Clock Is Lying to You](/posts/2026-12-07-Your-Test-Clock-Is-Lying-to-You/)

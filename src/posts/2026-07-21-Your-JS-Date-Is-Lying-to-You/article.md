@@ -441,3 +441,4 @@ Dates are not the only things lying to you in JavaScript. Other posts in the ser
 - [Your JSON Is Lying to You](/posts/2026-08-03-Your-JSON-Is-Lying-to-You/)
 - [Your Modules Are Lying to You](/posts/2026-08-14-Your-Modules-Are-Lying-to-You/)
 - [Your JS Error Is Lying to You](/posts/2026-11-12-Your-JS-Error-Is-Lying-to-You/)
+- [Your Test Clock Is Lying to You](/posts/2026-12-07-Your-Test-Clock-Is-Lying-to-You/)
