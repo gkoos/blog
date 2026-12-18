@@ -1973,5 +1973,27 @@
         
       </item>
     
+      <item>
+        <title>How Vulnerability Detection Works - The Big Picture</title>
+        <link>https://blog.gaborkoos.com/posts/2026-12-18-How-Vulnerability-Detection-Works-the-Big-Picture/</link>
+        <guid>https://blog.gaborkoos.com/posts/2026-12-18-How-Vulnerability-Detection-Works-the-Big-Picture/</guid>
+        <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+
+        <description>How security scanners model software, detect vulnerabilities, and use vulnerability intelligence, with an overview of scanning approaches and their limits.</description>
+        
+        <category>tutorials</category>
+        
+        <category>security</category>
+        
+        <category>vulnerability detection</category>
+        
+        <category>static analysis</category>
+        
+        <category>software supply chain</category>
+        
+        <category>series--How Vulnerability Detection Works</category>
+        
+      </item>
+    
   </channel>
 </rss>
