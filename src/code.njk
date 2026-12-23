@@ -137,16 +137,16 @@ pagefindBody: true
       </div>
     </section>
 
-    <!-- Confluence2md -->
+    <!-- Eris -->
     <section>
       <div class="flex flex-wrap items-center gap-3 mb-2">
         <h2 class="text-2xl font-semibold">
-          <a href="https://github.com/gkoos/confluence2md" class="text-blue-600 dark:text-blue-400 hover:underline">Confluence2md</a>
+          Eris
         </h2>
       </div>
       <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
-        A local Confluence knowledge pipeline: crawl Confluence Cloud into clean Markdown with incremental
-        updates, index the result for fast local hybrid search, and expose it to AI clients over MCP.
+        A local knowledge pipeline: index Confluence exports and local documents for lexical, vector, and
+        hybrid search in SQLite, then give AI clients access through MCP.
       </p>
 
       <div class="space-y-6 mt-6">
@@ -160,38 +160,40 @@ pagefindBody: true
             {{ lastCommit('gkoos', 'confluence2md') | safe }}
           </div>
           <p class="text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-            Confluence Cloud to Markdown crawler with incremental updates and local link rewriting.
+            Export Confluence Cloud pages to local Markdown with incremental updates, rewritten links,
+            comments, attachments, and metadata for indexing with Eris.
           </p>
           {{ badges([GO]) | safe }}
         </div>
 
-        <!-- confluence2md-indexer -->
+        <!-- eris -->
         <div>
           <div class="flex flex-wrap items-center gap-3 mb-1">
             <h3 class="text-xl font-semibold">
-              <a href="https://github.com/gkoos/confluence2md-indexer" class="text-blue-600 dark:text-blue-400 hover:underline">confluence2md-indexer</a>
+              <a href="https://github.com/gkoos/eris" class="text-blue-600 dark:text-blue-400 hover:underline">eris</a>
             </h3>
-            <img src="https://img.shields.io/github/stars/gkoos/confluence2md-indexer?style=social" alt="GitHub stars for gkoos/confluence2md-indexer" class="h-5 w-auto m-0" loading="lazy" />
-            {{ lastCommit('gkoos', 'confluence2md-indexer') | safe }}
+            <img src="https://img.shields.io/github/stars/gkoos/eris?style=social" alt="GitHub stars for gkoos/eris" class="h-5 w-auto m-0" loading="lazy" />
+            {{ lastCommit('gkoos', 'eris') | safe }}
           </div>
           <p class="text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-            Turn confluence2md output into fast local search with SQLite, embeddings, and explainable hybrid ranking.
+            Index Confluence exports and local markdown, text, PDF, Office, OpenDocument, and RTF
+            files in SQLite. Search with lexical, vector, or hybrid retrieval, metadata filters, and explainable ranking.
           </p>
           {{ badges([GO, SQLITE, OPENAI]) | safe }}
         </div>
 
-        <!-- confluence2md-mcp -->
+        <!-- eris-mcp -->
         <div>
           <div class="flex flex-wrap items-center gap-3 mb-1">
             <h3 class="text-xl font-semibold">
-              <a href="https://github.com/gkoos/confluence2md-mcp" class="text-blue-600 dark:text-blue-400 hover:underline">confluence2md-mcp</a>
+              <a href="https://github.com/gkoos/eris-mcp" class="text-blue-600 dark:text-blue-400 hover:underline">eris-mcp</a>
             </h3>
-            <img src="https://img.shields.io/github/stars/gkoos/confluence2md-mcp?style=social" alt="GitHub stars for gkoos/confluence2md-mcp" class="h-5 w-auto m-0" loading="lazy" />
-            {{ lastCommit('gkoos', 'confluence2md-mcp') | safe }}
+            <img src="https://img.shields.io/github/stars/gkoos/eris-mcp?style=social" alt="GitHub stars for gkoos/eris-mcp" class="h-5 w-auto m-0" loading="lazy" />
+            {{ lastCommit('gkoos', 'eris-mcp') | safe }}
           </div>
           <p class="text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-            MCP server that exposes confluence2md-indexer search to any MCP-compatible AI client, returning
-            ranked results with score metadata.
+            Give MCP-compatible AI clients access to Eris indexes through a local stdio server, with ranked
+            search, metadata filters, and retrieval of full documents or individual sections.
           </p>
           {{ badges([GO, MCP]) | safe }}
         </div>
