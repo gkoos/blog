@@ -1995,5 +1995,29 @@
         
       </item>
     
+      <item>
+        <title>How Vulnerability Detection Works - Software Composition Analysis</title>
+        <link>https://blog.gaborkoos.com/posts/2026-12-23-How-Vulnerability-Detection-Works-Software-Composition-Analysis/</link>
+        <guid>https://blog.gaborkoos.com/posts/2026-12-23-How-Vulnerability-Detection-Works-Software-Composition-Analysis/</guid>
+        <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+
+        <description>How software composition analysis discovers dependencies, identifies packages, and matches vulnerable versions using dependency graphs, advisory indexes, and version intervals.</description>
+        
+        <category>tutorials</category>
+        
+        <category>security</category>
+        
+        <category>vulnerability detection</category>
+        
+        <category>software composition analysis</category>
+        
+        <category>dependency scanning</category>
+        
+        <category>software supply chain</category>
+        
+        <category>series--How Vulnerability Detection Works</category>
+        
+      </item>
+    
   </channel>
 </rss>
