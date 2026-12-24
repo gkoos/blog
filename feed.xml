@@ -2019,5 +2019,29 @@
         
       </item>
     
+      <item>
+        <title>How Vulnerability Detection Works - Static Application Security Testing</title>
+        <link>https://blog.gaborkoos.com/posts/2026-12-24-How-Vulnerability-Detection-Works-Static-Application-Testing/</link>
+        <guid>https://blog.gaborkoos.com/posts/2026-12-24-How-Vulnerability-Detection-Works-Static-Application-Testing/</guid>
+        <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+
+        <description>How static application security testing uses syntax trees, control-flow graphs, and taint analysis to detect weaknesses in code without running the application.</description>
+        
+        <category>tutorials</category>
+        
+        <category>security</category>
+        
+        <category>vulnerability detection</category>
+        
+        <category>static analysis</category>
+        
+        <category>application security</category>
+        
+        <category>taint analysis</category>
+        
+        <category>series--How Vulnerability Detection Works</category>
+        
+      </item>
+    
   </channel>
 </rss>
