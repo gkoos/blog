@@ -2043,5 +2043,29 @@
         
       </item>
     
+      <item>
+        <title>How Vulnerability Detection Works - Secret Scanning</title>
+        <link>https://blog.gaborkoos.com/posts/2026-12-29-How-Vulnerability-Detection-Works-Secret-Scanning/</link>
+        <guid>https://blog.gaborkoos.com/posts/2026-12-29-How-Vulnerability-Detection-Works-Secret-Scanning/</guid>
+        <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+
+        <description>How secret scanners detect exposed credentials using pattern matching, Shannon entropy, contextual signals, Git history, and credential verification.</description>
+        
+        <category>tutorials</category>
+        
+        <category>security</category>
+        
+        <category>vulnerability detection</category>
+        
+        <category>secret scanning</category>
+        
+        <category>credentials</category>
+        
+        <category>pattern matching</category>
+        
+        <category>series--How Vulnerability Detection Works</category>
+        
+      </item>
+    
   </channel>
 </rss>
