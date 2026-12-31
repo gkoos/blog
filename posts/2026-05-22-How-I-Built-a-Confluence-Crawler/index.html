@@ -33,7 +33,7 @@
 
 
   <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
-  <link rel="stylesheet" href="/assets/css/styles.css?v=1798588707014" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=1798701899007" />
   <link rel="stylesheet" href="/assets/css/vendor/prism-tomorrow.css" />
   <link rel="stylesheet" href="/assets/css/fix-inline-code.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,6 +177,7 @@
 <p>The obvious next step is to feed the mirror into a <a href="https://en.wikipedia.org/wiki/Retrieval-augmented_generation">RAG pipeline</a>, but that should not mean &quot;one page equals one chunk&quot;. That naive approach throws away structural signals and often hurts retrieval quality.</p>
 <p>A stronger pipeline should chunk by semantic boundaries: headings, sections, and content blocks that correspond to coherent ideas. It should preserve metadata such as page ID, title, source URL, section path, and update timestamp. It should also account for duplicated content, stale snapshots, and link context that may improve answer grounding.</p>
 <p>Another important step is retrieval strategy. Hybrid retrieval often works better than pure vector search for operational docs, because exact keywords (service names, env vars, incident IDs) matter. A good pipeline can combine lexical and semantic retrieval, then rerank with contextual scoring.</p>
+<p>I explored this in <a href="/posts/2026-12-31-Tuning-RAG-Retrieval-Without-Touching-the-Embedding-Model/">Tuning RAG Retrieval Without Touching the Embedding Model</a>. Using the same set of documents, I compared six retrieval configurations to see how often the passage I was looking for made it into the first five results.</p>
 <p>There is also room for change-aware indexing: when the mirror updates, only re-embed affected chunks and keep stable identifiers so downstream stores do not churn unnecessarily.</p>
 <p>In other words, mirroring Confluence to Markdown is not the final destination. It is the foundation. Once that foundation is reliable, higher-level knowledge workflows become much easier to build correctly.</p>
 <h2 id="conclusion" tabindex="-1"><a class="header-anchor" href="#conclusion">Conclusion</a></h2>

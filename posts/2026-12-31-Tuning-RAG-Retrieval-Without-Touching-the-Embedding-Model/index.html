@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tuning RAG Retrieval Without Touching the Embedding Model</title>
+  <meta name="description" content="Compare keyword and vector search across 24 queries and see how hybrid ranking changes which passages reach an LLM without reindexing your documents.">
+
+  <!-- Facebook Meta Tags -->
+  <meta property="og:url" content="https://gaborkoos.com">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tuning RAG Retrieval Without Touching the Embedding Model">
+  <meta property="og:description" content="Compare keyword and vector search across 24 queries and see how hybrid ranking changes which passages reach an LLM without reindexing your documents.">
+  <meta property="og:image" content="https://opengraph.b-cdn.net/production/images/74740c4e-d40d-49be-83fb-7170084dbda1.png?token=3Pxj4Ccc7Z93zXgN6-HhJM8U3lpcnqtTs8xNIPoUzF4&height=614&width=620&expires=33290472379">
+
+  <!-- Twitter Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="gaborkoos.com">
+  <meta property="twitter:url" content="https://gaborkoos.com">
+  <meta name="twitter:title" content="Tuning RAG Retrieval Without Touching the Embedding Model">
+  <meta name="twitter:description" content="Compare keyword and vector search across 24 queries and see how hybrid ranking changes which passages reach an LLM without reindexing your documents.">
+  <meta name="twitter:image" content="https://opengraph.b-cdn.net/production/images/74740c4e-d40d-49be-83fb-7170084dbda1.png?token=3Pxj4Ccc7Z93zXgN6-HhJM8U3lpcnqtTs8xNIPoUzF4&height=614&width=620&expires=33290472379">
+
+  <!-- Meta Tags Generated via https://www.opengraph.xyz -->
+
+  <!-- Analytics -->
+  <script data-goatcounter="https://gkoos.goatcounter.com/count"  async src="//gc.zgo.at/count.js"></script>
+
+  
+  
+  
+
+
+
+  <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=1798701899007" />
+  <link rel="stylesheet" href="/assets/css/vendor/prism-tomorrow.css" />
+  <link rel="stylesheet" href="/assets/css/fix-inline-code.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/assets/css/fix-katex.css">
+
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-['Inter',system-ui,sans-serif] antialiased leading-relaxed">
+  <!-- Header/Navigation with Theme Switcher -->
+  <header class="border-b border-gray-100 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 sticky top-0 z-10 transition-colors">
+    <div class="max-w-4xl mx-auto px-6 py-6">
+      <nav>
+        <div class="flex items-center justify-between">
+          <div>
+            <a href="/" class="text-base sm:text-xl font-semibold text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+              a developer blog
+            </a>
+          </div>
+          <!-- Search -->
+          <form action="/search" method="get" role="search" class="flex-1 min-w-0 max-w-xs mx-2 sm:mx-4">
+            <label for="header-search" class="sr-only">Search</label>
+            <input id="header-search" type="search" name="q" placeholder="Search…" autocomplete="off"
+              class="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-1.5 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors" />
+          </form>
+          <div class="flex items-center space-x-4">
+            <!-- Theme Switcher Button (always visible) -->
+            <button id="theme-toggle" aria-label="Toggle dark mode" class="p-2 rounded focus:outline-none bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 transition-colors" style="display:inline-block;">
+              <span id="theme-toggle-light" style="display:none">🌞</span>
+              <span id="theme-toggle-dark" style="display:none">🌙</span>
+            </button>
+            <!-- Hamburger Menu Button (mobile only) -->
+            <button id="mobile-menu-toggle" aria-label="Toggle menu" class="md:hidden p-2 rounded focus:outline-none text-gray-700 dark:text-gray-200">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Navigation Links -->
+        <div id="mobile-menu" class="hidden md:flex md:items-center md:space-x-6 md:mt-0 mt-4 flex-col md:flex-row space-y-2 md:space-y-0">
+          <a href="/" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Home</a>
+          <a href="/series" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Series</a>
+          <a href="https://gaborkoos.com" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">About</a>
+          <a href="/publications" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Publications</a>
+          <a href="/code" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Code</a>
+          <a href="/consulting" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Consulting</a>
+          <a href="/categories" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Categories</a>
+          <a href="https://gaborkoos.substack.com" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">Newsletter</a>
+          <a href="/feed.xml" class="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors block md:inline">RSS</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+
+  <main class="max-w-4xl mx-auto px-6 py-12 transition-colors">
+  <div class="prose prose-lg prose-gray dark:prose-invert max-w-none" data-pagefind-body>
+    
+<article>
+  <h1 class="text-3xl font-bold mb-4">Tuning RAG Retrieval Without Touching the Embedding Model</h1>
+  <div class="flex items-center space-x-4 text-sm text-gray-500 mb-6">
+    <time datetime="2026-12-31T00:00:00.000Z" data-pagefind-meta="date:2026-12-31T00:00:00.000Z">Thu Dec 31 2026</time>
+    
+    
+      <span class="text-gray-300">•</span>
+      <div class="flex flex-wrap gap-2" data-pagefind-ignore>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">tutorials</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">artificial intelligence</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">RAG</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">embeddings</div>
+        
+          <div class="flex items-center rounded-full bg-teal-500 text-white dark:bg-teal-400/10 dark:text-teal-300 px-3 py-1 text-xs font-medium leading-5">hybrid search</div>
+        
+      </div>
+    
+  </div>
+  <div class="prose dark:prose-invert max-w-none">
+    <p>When you use <strong>retrieval-augmented generation (RAG)</strong> to answer questions about technical documentation, finding the right document is often only part of the problem. A single page of a CLI reference can describe dozens of command-line options. If you split that page into chunks and pass the first five search results to a large language model (LLM), you can end up with several chunks from the right page and still miss the one that explains the option you need.</p>
+<p>In this article, we'll look at how to improve retrieval without changing the embedding model or reindexing the documents. We'll compare keyword search with vector search and see how combining them affects which passages reach the LLM.</p>
+<p>How well each approach works depends on your documents and the queries your users run. A CLI reference spells an option the same way every time, which gives keyword search an advantage if you know its name. In a collection of support tickets, a dozen people might describe the same problem in a dozen different ways.</p>
+<p>In <a href="/posts/2026-05-22-How-I-Built-a-Confluence-Crawler/">How I Built a Confluence Crawler</a>, I wrote about extracting documentation from Confluence and preparing it for indexing. We'll use a public GitHub repository here so you can run the same searches against exactly the same documents.</p>
+<p>We'll use the GitHub connector in <a href="https://github.com/gkoos/eris">Eris</a>, an open-source search engine written in Go, to index the project's own documentation. We'll generate the embeddings locally using <a href="https://gemma.ai/models/embeddinggemma/">EmbeddingGemma</a> and run 24 queries with six different retrieval configurations. Half the queries are command-line option names. For the other half, we'll describe what we want to do as if we didn't know those options existed.</p>
+<p>We'll measure how often the expected option appears in the first five results and how far down the list we have to go to find it. We'll also read the passages to see whether they explain how to use the option.</p>
+<h2 id="setting-up-the-experiment" tabindex="-1"><a class="header-anchor" href="#setting-up-the-experiment">Setting up the experiment</a></h2>
+<p>We'll run the queries with the Eris CLI and serve EmbeddingGemma locally with <code>llama-server</code> from <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>. Eris stores the index in a SQLite file, so there's no database server to install. The commands below use Bash and assume you're starting in an empty directory.</p>
+<h3 id="installing-eris-and-llamacpp" tabindex="-1"><a class="header-anchor" href="#installing-eris-and-llamacpp">Installing Eris and llama.cpp</a></h3>
+<p>Download the <code>eris_1.13.1_</code> archive for your platform from the <a href="https://github.com/gkoos/eris/releases/tag/v1.13.1">Eris v1.13.1 release</a> and extract the <code>eris</code> executable to a directory on your <code>PATH</code>. The <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/docs/users/installation.md">installation guide</a> covers the different platforms. You can skip the separate <code>eris-mcp</code> download since we'll be reading the search results directly from the CLI.</p>
+<p>For llama.cpp, download the appropriate binary archive from <a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13435">build b13435</a>. For example, on an x86-64 Ubuntu machine, use <code>llama-b13435-bin-ubuntu-x64.tar.gz</code>. Extract the entire archive and add the directory containing <code>llama-server</code> to your <code>PATH</code>, keeping the bundled libraries alongside the executable.</p>
+<pre class="language-bash"><code class="language-bash">eris <span class="token parameter variable">--version</span>
+llama-server <span class="token parameter variable">--version</span>
+</code></pre>
+<h3 id="authenticating-with-github" tabindex="-1"><a class="header-anchor" href="#authenticating-with-github">Authenticating with GitHub</a></h3>
+<p>The Eris repository is public, but indexing it anonymously ran into GitHub's API rate limit. The connector makes a separate request for each Markdown file, and the 61 files in this version of the repository are enough to exhaust the <a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">anonymous allowance of 60 requests per hour</a>.</p>
+<p>Eris reads a GitHub access token from the <code>GITHUB_TOKEN</code> environment variable. If you already have one set, you can skip this step. Otherwise, the easiest way to get a token is to install the <a href="https://cli.github.com/">GitHub CLI</a> and sign in with your browser. On macOS with Homebrew, for example, run the following commands.</p>
+<pre class="language-bash"><code class="language-bash">brew <span class="token function">install</span> gh
+gh auth login <span class="token parameter variable">--hostname</span> github.com <span class="token parameter variable">--web</span>
+gh auth status
+</code></pre>
+<p>On Linux, follow the <a href="https://github.com/cli/cli/blob/trunk/docs/install_linux.md">installation instructions for your distribution</a>, then run the same two <code>gh auth</code> commands. We'll use <code>gh auth token</code> when we run the indexer, so you won't have to copy a token into a configuration file.</p>
+<h3 id="running-embeddinggemma-locally" tabindex="-1"><a class="header-anchor" href="#running-embeddinggemma-locally">Running EmbeddingGemma locally</a></h3>
+<p>We'll use the 8-bit quantized version of <a href="https://huggingface.co/ggml-org/embeddinggemma-300M-GGUF">EmbeddingGemma-300M</a>. The download URL includes the model repository's commit hash so we can get the same file even if the authors update the model.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fL</span> <span class="token parameter variable">-o</span> embeddinggemma-300M-Q8_0.gguf <span class="token punctuation">\</span>
+  https://huggingface.co/ggml-org/embeddinggemma-300M-GGUF/resolve/0f741b5a6585bd53aeb15cd1372c56f2a0f65e12/embeddinggemma-300M-Q8_0.gguf
+
+llama-server <span class="token parameter variable">--model</span> ./embeddinggemma-300M-Q8_0.gguf <span class="token punctuation">\</span>
+  <span class="token parameter variable">--alias</span> embeddinggemma-300m <span class="token parameter variable">--embeddings</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--host</span> <span class="token number">127.0</span>.0.1 <span class="token parameter variable">--port</span> <span class="token number">47983</span> <span class="token parameter variable">--parallel</span> <span class="token number">1</span> <span class="token punctuation">\</span>
+  --ctx-size <span class="token number">2048</span> --batch-size <span class="token number">2048</span> --ubatch-size <span class="token number">2048</span>
+</code></pre>
+<p>Leave the server running and open a second terminal in the same directory. We'll use the model to generate one embedding for each chunk when we build the index. Later, when we run a vector or hybrid search, Eris will use the same model to generate an embedding for the query.</p>
+<h3 id="configuring-eris" tabindex="-1"><a class="header-anchor" href="#configuring-eris">Configuring Eris</a></h3>
+<p>Save the following as <code>config.yaml</code> in the working directory. Eris reads this file for both indexing and querying, which saves us having to pass the same set of command-line options every time we run a search.</p>
+<pre class="language-yaml"><code class="language-yaml"><span class="token literal-property property">db</span><span class="token operator">:</span>
+  <span class="token literal-property property">path</span><span class="token operator">:</span> <span class="token punctuation">.</span><span class="token operator">/</span>full<span class="token punctuation">.</span>db
+<span class="token literal-property property">embedding</span><span class="token operator">:</span>
+  <span class="token literal-property property">provider</span><span class="token operator">:</span> openai<span class="token operator">-</span>compatible
+  <span class="token literal-property property">base_url</span><span class="token operator">:</span> http<span class="token operator">:</span><span class="token operator">/</span><span class="token operator">/</span><span class="token number">127.0</span><span class="token number">.0</span><span class="token number">.1</span><span class="token operator">:</span><span class="token number">47983</span><span class="token operator">/</span>v1
+  <span class="token literal-property property">model</span><span class="token operator">:</span> embeddinggemma<span class="token operator">-</span>300m
+  <span class="token literal-property property">dimension</span><span class="token operator">:</span> <span class="token number">768</span>
+  <span class="token literal-property property">batch_size</span><span class="token operator">:</span> <span class="token number">1</span>
+  <span class="token literal-property property">document_prefix</span><span class="token operator">:</span> <span class="token string">"title: none | text: "</span>
+  <span class="token literal-property property">query_prefix</span><span class="token operator">:</span> <span class="token string">"task: search result | query: "</span>
+</code></pre>
+<p>The <code>openai-compatible</code> setting tells Eris which API to use when talking to the local <code>llama-server</code> process. Embedding requests go to <code>127.0.0.1</code>, so you don't need an OpenAI account or an API key.</p>
+<p>EmbeddingGemma uses different prefixes for documents and search queries. For example, one of our benchmark questions becomes <code>task: search result | query: Can I read the paragraphs on either side of a search hit?</code> before it's sent to the model. Keep the space at the end of each prefix inside the quotes, since Eris appends the text directly to it.</p>
+<h3 id="indexing-the-repository" tabindex="-1"><a class="header-anchor" href="#indexing-the-repository">Indexing the repository</a></h3>
+<p>We'll pin the GitHub source to the same commit as the Eris v1.13.1 release. Indexing <code>main</code> would make it difficult to reproduce the results, since even a small change to the documentation can affect the ranking.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">commit</span><span class="token operator">=</span>f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb
+<span class="token assign-left variable">GITHUB_TOKEN</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${GITHUB_TOKEN<span class="token operator">:-</span>$(gh auth token --hostname github.com)}</span>"</span> <span class="token punctuation">\</span>
+  eris index <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--source</span> <span class="token string">"docs:github=gkoos/eris@<span class="token variable">$commit</span>"</span>
+
+eris stats <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--source</span> docs <span class="token parameter variable">--json</span>
+eris stats <span class="token parameter variable">--config</span> config.yaml
+</code></pre>
+<p>Here, <code>docs</code> is the name we've given the source. The connector indexes Markdown files across the entire repository, including the changelog and the Markdown files used in the tests. The first <code>stats</code> command lets you check the <code>commitSha</code> against the value above. The second should report <strong>61 documents and 507 chunks</strong>, with a 768-dimensional embedding for each chunk.</p>
+<h2 id="running-our-first-query" tabindex="-1"><a class="header-anchor" href="#running-our-first-query">Running our first query</a></h2>
+<p>Suppose a search returns a chunk of text that starts halfway through a set of instructions. You'd like to read the preceding paragraph as well, but you don't know what Eris calls this feature or which option to use.</p>
+<p>Let's ask the question in plain English and retrieve five chunks using the default search mode, <code>hybrid</code>, which combines keyword and vector search. The <code>--explain</code> flag adds ranking details to the JSON response.</p>
+<pre class="language-bash"><code class="language-bash">eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--mode</span> hybrid --top-k <span class="token number">5</span> <span class="token parameter variable">--explain</span> <span class="token parameter variable">--json</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--q</span> <span class="token string">"Can I read the paragraphs on either side of a search hit?"</span>
+</code></pre>
+<p>If you look at the <code>chunkText</code> field of the fourth result, you'll find a <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/docs/users/query-examples.md#context-expansion">section of the documentation called <em>Context Expansion</em></a>. It shows how to use <code>--expand 1</code> to include one additional chunk on either side of each match. This is exactly the example we'd want the LLM to have in its prompt.</p>
+<p>To see where the same example ranks in each search, rerun the query with <code>--mode lexical</code> and then with <code>--mode vector</code>. Increase <code>--top-k</code> to 50 for both runs so we can see results beyond the first five.</p>
+<table>
+<thead>
+<tr>
+<th>Search mode</th>
+<th style="text-align:right">Position of the example</th>
+<th>Included in the first five results?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyword search (BM25)</td>
+<td style="text-align:right">7</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Vector search</td>
+<td style="text-align:right">14</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Hybrid search</td>
+<td style="text-align:right">4</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>How did a passage that came seventh in one search and fourteenth in the other end up in fourth place? If we'd simply merged the first five results from each search, the passage wouldn't have appeared in either list.</p>
+<p>By default, Eris considers up to 50 candidates from each search before returning the five chunks we asked for. We'll come back to this example and use the scores to work out how the passage moved up the list.</p>
+<h2 id="what-counts-as-finding-the-answer" tabindex="-1"><a class="header-anchor" href="#what-counts-as-finding-the-answer">What counts as finding the answer?</a></h2>
+<p>For the question we just ran, we'll count a search as successful if at least one of the first five chunks contains <code>--expand</code>. We could check for the specific example we found in fourth place, but the <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/docs/reference/cli.md#ranking-and-results">CLI reference</a> also explains what <code>--expand</code> does. If a search returned that explanation instead, we'd still have enough information to answer the question.</p>
+<p>Each row below gives us two queries for the same option. The first is a lookup by name. The second describes the task the user wants to complete.</p>
+<table>
+<thead>
+<tr>
+<th>Query by option name</th>
+<th>Query in plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--candidate-k</code></td>
+<td>How can I widen the shortlist before the two rankings are combined?</td>
+</tr>
+<tr>
+<td><code>--max-per-page</code></td>
+<td>How do I stop one document dominating my search results?</td>
+</tr>
+<tr>
+<td><code>--expand</code></td>
+<td>Can I read the paragraphs on either side of a search hit?</td>
+</tr>
+<tr>
+<td><code>--source-weight</code></td>
+<td>How do I make results from one repository count more than others?</td>
+</tr>
+<tr>
+<td><code>--skip-embeddings</code></td>
+<td>How can I build a text only index without computing vectors?</td>
+</tr>
+<tr>
+<td><code>--only</code></td>
+<td>How can I refresh a single configured source without deleting the others?</td>
+</tr>
+<tr>
+<td><code>--rebuild-discard</code></td>
+<td>How do I abandon a partially built replacement database?</td>
+</tr>
+<tr>
+<td><code>--fail-if-stale</code></td>
+<td>Can I make my CI job fail when the crawl is newer than the index?</td>
+</tr>
+<tr>
+<td><code>--facets</code></td>
+<td>Can I get a breakdown of matching documents by author?</td>
+</tr>
+<tr>
+<td><code>--alpha</code></td>
+<td>How do I give keyword matches more influence than semantic similarity?</td>
+</tr>
+<tr>
+<td><code>--group</code></td>
+<td>How do I return only the best passage from each file?</td>
+</tr>
+<tr>
+<td><code>--rebuild-publish</code></td>
+<td>How do I switch over to the finished staged index?</td>
+</tr>
+</tbody>
+</table>
+<p>We'll score the two columns separately. Someone looking up a familiar option may type its exact name, while a new user is more likely to describe what they're trying to do.</p>
+<h3 id="running-the-same-query-with-different-settings" tabindex="-1"><a class="header-anchor" href="#running-the-same-query-with-different-settings">Running the same query with different settings</a></h3>
+<p>We'll run each query six times with 50 candidates per search and a limit of five results. For hybrid search we'll vary the weight given to keyword matches using <code>--alpha</code>. We'll also try <em>reciprocal rank fusion</em> (RRF), which uses the positions of the chunks in the two lists.</p>
+<p>The Bash function below keeps the common settings in one place. Run it in the terminal you used to build the index so the <code>search</code> function is available for the examples that follow.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function-name function">search</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  eris query <span class="token parameter variable">--config</span> config.yaml --candidate-k <span class="token number">50</span> --top-k <span class="token number">5</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--explain</span> <span class="token parameter variable">--json</span> <span class="token parameter variable">--q</span> <span class="token string">"<span class="token variable">$1</span>"</span> <span class="token string">"<span class="token variable">${@<span class="token operator">:</span>2}</span>"</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">for</span> <span class="token for-or-select variable">q</span> <span class="token keyword">in</span> <span class="token string">'--expand'</span> <span class="token string">'Can I read the paragraphs on either side of a search hit?'</span>
+<span class="token keyword">do</span>
+  search <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token parameter variable">--mode</span> lexical
+  search <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token parameter variable">--mode</span> vector
+  search <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> weighted <span class="token parameter variable">--alpha</span> <span class="token number">0.7</span>
+  search <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> weighted <span class="token parameter variable">--alpha</span> <span class="token number">0.5</span>
+  search <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> weighted <span class="token parameter variable">--alpha</span> <span class="token number">0.3</span>
+  search <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> rrf --rrf-k <span class="token number">60</span>
+<span class="token keyword">done</span>
+</code></pre>
+<p>For each response, we'll read the <code>results</code> array in order and record the <code>rank</code> of the first chunk whose <code>chunkText</code> contains the complete option name. A simple substring search for <code>--expand</code> would also match a hypothetical <code>--expand-all</code>.</p>
+<p>To reproduce both results tables without going through 144 JSON responses by hand, <a href="./benchmark.mjs" download="benchmark.mjs">download the benchmark script</a> and save it alongside <code>config.yaml</code>. With Node.js installed and <code>llama-server</code> still running, the following command runs the same Eris queries and writes the tables to <code>results.md</code>. The script uses only Node's built-in modules.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">node</span> benchmark.mjs <span class="token operator">></span> results.md
+</code></pre>
+<h3 id="measuring-how-far-down-the-list-we-have-to-go" tabindex="-1"><a class="header-anchor" href="#measuring-how-far-down-the-list-we-have-to-go">Measuring how far down the list we have to go</a></h3>
+<p><strong>Hit rate at five (Hit@5)</strong> tells us how often we found the option anywhere in the first five results. If we find it for 10 of the 12 questions, our hit rate is 10/12, or about 83%. The obvious limitation is that moving every answer from fifth place to first wouldn't change that figure at all.</p>
+<p>We can count how often the first result contains the option, but that still gives us no credit for moving an answer from fifth place to second. <strong>Mean reciprocal rank (MRR@5)</strong> takes the position of the first match into account. We divide 1 by its rank and use 0 if none of the first five chunks contains the option. We then average those values over the 12 queries in each column.</p>
+<p>For the default hybrid search, the first chunk containing <code>--expand</code> came third when we searched for the flag itself and fourth when we asked the question in plain English. Here's how we score the question across search modes.</p>
+<table>
+<thead>
+<tr>
+<th>Search mode</th>
+<th style="text-align:right">First match in the top five</th>
+<th style="text-align:right">Hit@5</th>
+<th style="text-align:right">First result contains the option</th>
+<th style="text-align:right">Reciprocal rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyword</td>
+<td style="text-align:right">None</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">No</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Vector</td>
+<td style="text-align:right">None</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">No</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Hybrid (α = 0.7)</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">No</td>
+<td style="text-align:right">1/4 = 0.25</td>
+</tr>
+</tbody>
+</table>
+<p>Keyword search found the example in seventh place, so it gets zero credit here. With a limit of five chunks, that example never reaches the LLM.</p>
+<h3 id="when-a-hit-is-misleading" tabindex="-1"><a class="header-anchor" href="#when-a-hit-is-misleading">When a hit is misleading</a></h3>
+<p>A chunk can mention the right option and still give us the opposite of the advice we're looking for. For example, when we asked how to build a text-only index without computing vectors, RRF returned a <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/docs/reference/embedding-providers.md">troubleshooting entry</a> in third place explaining that the index had been built with <code>--skip-embeddings</code> and advising us to reindex <em>without</em> it. Our scoring rule counted that as a hit.</p>
+<p>The reverse can happen too. If one document dominates the search results, <code>--max-per-page 2</code> limits it to two chunks, while <code>--group document</code> returns only the best chunk from each document. Either could solve the problem, but a passage that only mentions <code>--group document</code> gets no credit for that question. That's why we'll look at some of the actual passages when we compare the scores.</p>
+<h2 id="what-each-search-gets-wrong" tabindex="-1"><a class="header-anchor" href="#what-each-search-gets-wrong">What each search gets wrong</a></h2>
+<p>Vector search returned the <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/docs/users/querying.md#tune-one-thing-at-a-time">tuning guide</a> first when we asked how to stop one document dominating the results. Keyword search missed the guide in its first five results but found a sequence diagram explaining how Eris updates its index.</p>
+<h3 id="why-did-we-get-an-architecture-diagram" tabindex="-1"><a class="header-anchor" href="#why-did-we-get-an-architecture-diagram">Why did we get an architecture diagram?</a></h3>
+<p>If you run the following query using the <code>search</code> function we defined earlier, you'll find the diagram in the <code>chunkText</code> field of the second result. It's worth looking at the Markdown source here, since one detail that's fairly obvious in the source disappears when GitHub renders the diagram.</p>
+<pre class="language-bash"><code class="language-bash">search <span class="token string">"How do I stop one document dominating my search results?"</span> <span class="token parameter variable">--mode</span> lexical
+</code></pre>
+<p>The <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/docs/contributors/architecture.md#trace-an-incremental-write">diagram</a> uses single letters as aliases for the components involved in updating the index. Here are the lines that refer to the indexer.</p>
+<pre class="language-text"><code class="language-text">participant I as Indexer
+S->>I: Normalise and preflight sources
+S->>I: Load documents, warnings and gaps
+I-->>S: Document inputs and retention information
+</code></pre>
+<p>The word <em>I</em> appears once in our question and four times in this extract. When you read the diagram, you see a component labelled <em>Indexer</em>. When Eris indexes the Markdown file, it sees every occurrence of the alias as well.</p>
+<p>Eris uses SQLite's full-text search extension (FTS5) for keyword searches. For a query like this one, Eris <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/internal/db/fts.go">joins the individual search terms with <code>OR</code></a>, so a chunk can qualify for inclusion by matching just one of them. FTS5 then uses BM25 to rank the matches. One of the factors BM25 takes into account is how common a term is across the collection. A term that occurs in relatively few chunks can contribute more to the score than one that appears throughout the documentation.</p>
+<p>We can check how much difference that single letter makes by removing it from the question and leaving everything else alone. For comparison, we'll also try the shorter query you might type into a search box.</p>
+<pre class="language-bash"><code class="language-bash">search <span class="token string">"How do stop one document dominating my search results?"</span> <span class="token parameter variable">--mode</span> lexical
+search <span class="token string">"stop one document dominating search results"</span> <span class="token parameter variable">--mode</span> lexical
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th style="text-align:right">Indexing sequence diagram</th>
+<th style="text-align:right">Tuning guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original question</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">Outside the top five</td>
+</tr>
+<tr>
+<td>Remove only <code>I</code></td>
+<td style="text-align:right">Outside the top five</td>
+<td style="text-align:right">Outside the top five</td>
+</tr>
+<tr>
+<td>Shorter query</td>
+<td style="text-align:right">Outside the top five</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table>
+<p>Removing <em>I</em> pushed the diagram out of the first five results, but we still hadn't retrieved a chunk containing <code>--max-per-page</code>. Only the shorter query brought the tuning guide into second place.</p>
+<h3 id="what-does-the-embedding-know-about-a-command-line-option" tabindex="-1"><a class="header-anchor" href="#what-does-the-embedding-know-about-a-command-line-option">What does the embedding know about a command-line option?</a></h3>
+<p>Vector search found the tuning guide with the original question, including the word <em>I</em>. To see what it matched, run the same query again with <code>--mode vector</code> and look at the first row of the troubleshooting table in the top result.</p>
+<pre class="language-bash"><code class="language-bash">search <span class="token string">"How do I stop one document dominating my search results?"</span> <span class="token parameter variable">--mode</span> vector
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One long document dominates</td>
+<td><code>--group document</code> or <code>--max-per-page 2</code></td>
+</tr>
+</tbody>
+</table>
+<p>When we built the index, EmbeddingGemma converted each chunk into a vector of 768 numbers. At query time, Eris asks the same model to generate a vector for the question and compares it with the stored vectors using <a href="https://en.wikipedia.org/wiki/Cosine_similarity"><em>cosine similarity</em></a>. This measures how closely the directions of two vectors line up. The chunk containing the table above had the highest similarity to our question out of all 507 chunks in the index.</p>
+<p>With only 507 chunks in our index, we can afford to compare the query vector with every stored embedding. I covered how approximate nearest neighbor search works on much larger collections in <a href="/posts/2025-11-25-The-Database-Zoo-Vector-Databases-and-High-Dimensional-Search/">The Database Zoo: Vector Databases and High-Dimensional Search</a>.</p>
+<p>Now suppose we've come across <code>--candidate-k</code> in a command and want to look up what it does. We already know exactly how to spell the option, so we can use its name as the entire query.</p>
+<pre class="language-bash"><code class="language-bash">search <span class="token string">"--candidate-k"</span> <span class="token parameter variable">--mode</span> lexical
+search <span class="token string">"--candidate-k"</span> <span class="token parameter variable">--mode</span> vector
+</code></pre>
+<p>Keyword search returned a passage explaining that each search contributes up to <code>--candidate-k</code> chunks and that the default is 50. None of the first five results from vector search contained <code>--candidate-k</code>, which gives it a score of zero for this query. Here's what it returned instead.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Rank</th>
+<th>What the passage covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>Performance measurements with <code>candidateK = 50</code></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>How increasing <code>candidateK</code> affects facet counts</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>How Eris collects candidates for ranking</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>When the <code>candidateK</code> limit applies to facet counts</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>The API parameter <code>candidateK</code> and its default value of 50</td>
+</tr>
+</tbody>
+</table>
+<p>The fifth result actually answers the question we had in mind. It tells us what the setting controls and gives us the default value. If we were trying to write an Eris command from scratch, though, we'd still have to work out that the API parameter <code>candidateK</code> is spelled <code>--candidate-k</code> on the command line.</p>
+<p>The tuning guide that vector search ranked first for the question about one document dominating the results also explains when to increase <code>--candidate-k</code>. Keyword search ranked that chunk third for the exact option name. How should we decide which chunks to keep when the two searches disagree?</p>
+<h2 id="combining-keyword-and-vector-search" tabindex="-1"><a class="header-anchor" href="#combining-keyword-and-vector-search">Combining keyword and vector search</a></h2>
+<p>Eris can combine the scores from both searches using <em>weighted fusion</em>. Alternatively, <em>reciprocal rank fusion</em> (RRF) uses the position of each chunk in each list to calculate a new score.</p>
+<p>Let's go back to the <code>--expand 1</code> example. To see how it reached fourth place, we'll compare its scores with those of a chunk it overtook.</p>
+<p><img src="01.svg" alt="The same --expand passage ranks seventh among 50 keyword candidates and fourteenth among 50 vector candidates. Weighted fusion puts it fourth in the five returned chunks."></p>
+<h3 id="weighted-fusion" tabindex="-1"><a class="header-anchor" href="#weighted-fusion">Weighted fusion</a></h3>
+<p>The default setting in Eris gives keyword search 70% of the weight and vector search the remaining 30%. We can run our original query again with these settings specified explicitly and look at the scores of the last two results.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">q</span><span class="token operator">=</span><span class="token string">"Can I read the paragraphs on either side of a search hit?"</span>
+
+eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--q</span> <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> weighted <span class="token parameter variable">--alpha</span> <span class="token number">0.7</span> <span class="token punctuation">\</span>
+  --candidate-k <span class="token number">50</span> --top-k <span class="token number">5</span> <span class="token parameter variable">--explain</span> <span class="token parameter variable">--json</span>
+</code></pre>
+<p>The fifth result is a Go code snippet from the <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/docs/integrators/go-api.md">API documentation</a>. Use the <code>chunkId</code> fields of the fourth and fifth results to locate both passages in the individual rankings.</p>
+<pre class="language-bash"><code class="language-bash">eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--q</span> <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--mode</span> lexical --candidate-k <span class="token number">50</span> --top-k <span class="token number">50</span> <span class="token parameter variable">--json</span>
+
+eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--q</span> <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--mode</span> vector --candidate-k <span class="token number">50</span> --top-k <span class="token number">50</span> <span class="token parameter variable">--json</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Passage</th>
+<th style="text-align:right">Keyword rank</th>
+<th style="text-align:right">Vector rank</th>
+<th style="text-align:right">Hybrid rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--expand 1</code> example</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Go code snippet</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">Outside the first 50</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table>
+<p>The Go snippet ranked third in keyword search but missed the vector shortlist. To see how much that cost it, look at the scores in the hybrid response.</p>
+<p>BM25 scores and cosine similarity values use different scales, so adding them together directly would make it difficult to control how much influence each search has. Eris <a href="https://github.com/gkoos/eris/blob/f99dbc0f23715ae22a1752bb59ff62ea6af2e6cb/internal/query/query.go#L528">normalizes the scores</a> separately for each list of candidates. In this example, the highest score in each list becomes 1 and the lowest becomes 0. A chunk missing from a list gets no contribution from that search.</p>
+<p>The <code>lexicalScore</code> and <code>vectorScore</code> fields already contain the normalized values. To calculate <code>fusedScore</code>, Eris multiplies the first by <code>alpha</code> and the second by <code>1 - alpha</code>, then adds the two together. I've rounded the figures below to four decimal places.</p>
+<table>
+<thead>
+<tr>
+<th>Passage</th>
+<th style="text-align:right">Keyword contribution</th>
+<th style="text-align:right">Vector contribution</th>
+<th style="text-align:right">Final score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--expand 1</code> example</td>
+<td style="text-align:right">0.7 × 0.5853 = 0.4097</td>
+<td style="text-align:right">0.3 × 0.4624 = 0.1387</td>
+<td style="text-align:right"><strong>0.5484</strong></td>
+</tr>
+<tr>
+<td>Go code snippet</td>
+<td style="text-align:right">0.7 × 0.7457 = 0.5220</td>
+<td style="text-align:right">0.3 × 0 = 0</td>
+<td style="text-align:right"><strong>0.5220</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The Go snippet had a lead of about 0.1123 after we applied the keyword weight. The extra 0.1387 from vector search was enough for the user guide to overtake it. Once Eris sorted all the candidates by their combined scores, only three chunks scored higher than the guide.</p>
+<p>You might expect the example to move further up the list if we gave vector search more weight. Let's try that by reducing <code>--alpha</code> and keeping the candidate lists the same.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token keyword">for</span> <span class="token for-or-select variable">alpha</span> <span class="token keyword">in</span> <span class="token number">0.5</span> <span class="token number">0.3</span>
+<span class="token keyword">do</span>
+  eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--q</span> <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> weighted <span class="token parameter variable">--alpha</span> <span class="token string">"<span class="token variable">$alpha</span>"</span> <span class="token punctuation">\</span>
+    --candidate-k <span class="token number">50</span> --top-k <span class="token number">5</span> <span class="token parameter variable">--explain</span> <span class="token parameter variable">--json</span>
+<span class="token keyword">done</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Keyword weight</th>
+<th style="text-align:right">Score of the <code>--expand 1</code> example</th>
+<th style="text-align:right">Score needed for fifth place</th>
+<th>Position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0.7</td>
+<td style="text-align:right">0.5484</td>
+<td style="text-align:right">0.5220</td>
+<td>Fourth</td>
+</tr>
+<tr>
+<td style="text-align:right">0.5</td>
+<td style="text-align:right">0.5239</td>
+<td style="text-align:right">0.5239</td>
+<td>Fifth</td>
+</tr>
+<tr>
+<td style="text-align:right">0.3</td>
+<td style="text-align:right">0.4993</td>
+<td style="text-align:right">0.6286</td>
+<td>Outside the top five</td>
+</tr>
+</tbody>
+</table>
+<p>The guide gained ground on the Go snippet, but the new weights also favored chunks that scored highly in vector search. There were 13 of those ahead of the guide in the vector ranking. At <code>--alpha 0.3</code>, the guide still beats the snippet comfortably, but five other passages now score at least 0.6286.</p>
+<h3 id="reciprocal-rank-fusion" tabindex="-1"><a class="header-anchor" href="#reciprocal-rank-fusion">Reciprocal rank fusion</a></h3>
+<p>Reciprocal rank fusion lets us combine the two lists using only the rank of each chunk in each list. This is useful when we trust the order in which a search returns its results but don't know how much significance to attach to the difference between two scores.</p>
+<p>For each list a chunk appears in, we add <code>1 / (k + rank)</code> to its score. The constant <code>k</code> controls how much of an advantage we give the first few results. For example, with a value of 1, the first result contributes 1/2 and the tenth contributes 1/11. With the Eris default of 60, those contributions are much closer together at 1/61 and 1/70.</p>
+<pre class="language-bash"><code class="language-bash">eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--q</span> <span class="token string">"<span class="token variable">$q</span>"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> rrf --rrf-k <span class="token number">60</span> <span class="token punctuation">\</span>
+  --candidate-k <span class="token number">50</span> --top-k <span class="token number">5</span> <span class="token parameter variable">--explain</span> <span class="token parameter variable">--json</span>
+</code></pre>
+<p>We can calculate the score for the user guide directly from the positions we recorded earlier. The Go snippet only appears in the keyword results, so there's just one term in its calculation.</p>
+<pre class="language-text"><code class="language-text">User guide   1 / (60 + 7) + 1 / (60 + 14) = 0.02843889
+Go snippet   1 / (60 + 3)                 = 0.01587302
+</code></pre>
+<p>The user guide comes fourth again, this time with a <code>fusedScore</code> of approximately 0.02844. Comparing that value with the 0.5484 we got from weighted fusion tells us very little, since the two formulas produce scores on different scales. For our purposes, what matters is where the passage ends up relative to the other candidates.</p>
+<p>Although both methods put the example fourth, they agreed on only two of the other four chunks. How often did those differences affect our chances of finding the option across all 24 queries?</p>
+<h2 id="comparing-the-results-across-all-24-queries" tabindex="-1"><a class="header-anchor" href="#comparing-the-results-across-all-24-queries">Comparing the results across all 24 queries</a></h2>
+<p>Switching from the default weighted search to reciprocal rank fusion doubled the number of plain-English questions for which the first result contained the option we were looking for. If we'd only measured how often the option appeared in the first five results, we'd have missed this difference entirely. Both configurations scored 100% on that measure.</p>
+<h3 id="searching-in-plain-english" tabindex="-1"><a class="header-anchor" href="#searching-in-plain-english">Searching in plain English</a></h3>
+<p>We asked 12 questions without using the names of the options. The counts below show how many times each configuration found the expected flag.</p>
+<table>
+<thead>
+<tr>
+<th>Search configuration</th>
+<th style="text-align:right">Hits in the top five</th>
+<th style="text-align:right">Hits in first place</th>
+<th style="text-align:right">MRR@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyword</td>
+<td style="text-align:right">10/12</td>
+<td style="text-align:right">4/12</td>
+<td style="text-align:right">0.556</td>
+</tr>
+<tr>
+<td>Vector</td>
+<td style="text-align:right">8/12</td>
+<td style="text-align:right">5/12</td>
+<td style="text-align:right">0.542</td>
+</tr>
+<tr>
+<td>Weighted, α = 0.7 (default)</td>
+<td style="text-align:right">12/12</td>
+<td style="text-align:right">4/12</td>
+<td style="text-align:right">0.597</td>
+</tr>
+<tr>
+<td>Weighted, α = 0.5</td>
+<td style="text-align:right">12/12</td>
+<td style="text-align:right">7/12</td>
+<td style="text-align:right">0.707</td>
+</tr>
+<tr>
+<td>Weighted, α = 0.3</td>
+<td style="text-align:right">10/12</td>
+<td style="text-align:right">5/12</td>
+<td style="text-align:right">0.600</td>
+</tr>
+<tr>
+<td>RRF, k = 60</td>
+<td style="text-align:right">12/12</td>
+<td style="text-align:right">8/12</td>
+<td style="text-align:right">0.778</td>
+</tr>
+</tbody>
+</table>
+<p>Even without the option names, keyword search found the expected flag for 10 questions. Vector search found it for eight, although it put it first more often.</p>
+<p>Tuning the weights on the <code>--expand</code> example alone would have led us in the wrong direction. Reducing <code>--alpha</code> from 0.7 to 0.5 pushed that example from fourth to fifth place, yet increased first-place hits from four to seven across the 12 questions without losing a single hit in the top five.</p>
+<p>With RRF, four questions improved compared with the default settings and two got worse. For the remaining six, the first occurrence of the expected option stayed in exactly the same position. We can see the difference by looking at two questions we've already used.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th style="text-align:right">Default hybrid rank</th>
+<th style="text-align:right">RRF rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How do I stop one document dominating my search results?</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>How can I widen the shortlist before the two rankings are combined?</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table>
+<p>For the first question, both searches found exactly the same row in the tuning guide. If we passed all five chunks to the LLM, that row would be in the prompt either way. If we only had room for one chunk, switching to RRF would determine whether the LLM got to see it at all.</p>
+<h3 id="searching-by-option-name" tabindex="-1"><a class="header-anchor" href="#searching-by-option-name">Searching by option name</a></h3>
+<p>Keyword search found all 12 options when we used their names as queries. Giving both searches equal weight produced the highest MRR@5, even though one of the options dropped out of the first five results altogether.</p>
+<table>
+<thead>
+<tr>
+<th>Search configuration</th>
+<th style="text-align:right">Hits in the top five</th>
+<th style="text-align:right">Hits in first place</th>
+<th style="text-align:right">MRR@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyword</td>
+<td style="text-align:right">12/12</td>
+<td style="text-align:right">7/12</td>
+<td style="text-align:right">0.732</td>
+</tr>
+<tr>
+<td>Vector</td>
+<td style="text-align:right">11/12</td>
+<td style="text-align:right">7/12</td>
+<td style="text-align:right">0.750</td>
+</tr>
+<tr>
+<td>Weighted, α = 0.7 (default)</td>
+<td style="text-align:right">11/12</td>
+<td style="text-align:right">8/12</td>
+<td style="text-align:right">0.778</td>
+</tr>
+<tr>
+<td>Weighted, α = 0.5</td>
+<td style="text-align:right">11/12</td>
+<td style="text-align:right">8/12</td>
+<td style="text-align:right">0.792</td>
+</tr>
+<tr>
+<td>Weighted, α = 0.3</td>
+<td style="text-align:right">12/12</td>
+<td style="text-align:right">7/12</td>
+<td style="text-align:right">0.764</td>
+</tr>
+<tr>
+<td>RRF, k = 60</td>
+<td style="text-align:right">11/12</td>
+<td style="text-align:right">7/12</td>
+<td style="text-align:right">0.750</td>
+</tr>
+</tbody>
+</table>
+<p>Equal weighting and RRF both missed <code>--only</code>. With RRF, we got a much better result when we left the option name out of the query entirely.</p>
+<pre class="language-bash"><code class="language-bash">eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> rrf --rrf-k <span class="token number">60</span> <span class="token punctuation">\</span>
+  --candidate-k <span class="token number">50</span> --top-k <span class="token number">5</span> <span class="token parameter variable">--explain</span> <span class="token parameter variable">--json</span> <span class="token parameter variable">--q</span> <span class="token string">"--only"</span>
+
+eris query <span class="token parameter variable">--config</span> config.yaml <span class="token parameter variable">--mode</span> hybrid <span class="token parameter variable">--fusion</span> rrf --rrf-k <span class="token number">60</span> <span class="token punctuation">\</span>
+  --candidate-k <span class="token number">50</span> --top-k <span class="token number">5</span> <span class="token parameter variable">--explain</span> <span class="token parameter variable">--json</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--q</span> <span class="token string">"How can I refresh a single configured source without deleting the others?"</span>
+</code></pre>
+<p>Every one of the first five results for <code>--only</code> contained the English word <em>only</em>. The first result was a section called <em>Search only what a person wrote</em>, which explains how to filter search results by author. None of the five passages mentioned the command-line option.</p>
+<p>When we described the task, the first result contained <code>eris index --config FILE [--only ID ...] [OPTIONS]</code> and four of the five passages mentioned <code>--only</code>. The longer question told the search engine we wanted to update an index, something the option name alone couldn't convey.</p>
+<p>If we were building a search box for looking up CLI options, we'd have a good reason to keep keyword search as our baseline. For someone asking questions about how to use Eris, RRF looks more promising on this set of queries. Which of those results matters more depends on what people actually type into the search box and how many passages we can use.</p>
+<h2 id="what-should-you-check-first" tabindex="-1"><a class="header-anchor" href="#what-should-you-check-first">What should you check first?</a></h2>
+<p>The first thing I'd check when a search fails is whether the passage I expected to find made it into either list of candidates. If you're working on a documentation assistant, a good place to start is a handful of questions people have already asked in support tickets. Where someone answered a question with a link to the documentation, find the paragraph that explains the solution and run the search using the original wording of the ticket.</p>
+<p>Suppose the paragraph comes twelfth in keyword search and eighth in vector search, but misses the five chunks you pass to the LLM. Try a few values of <code>--alpha</code> and compare them with RRF. Keep <code>--top-k</code> at five so you can tell whether you improved the ranking or simply gave the answer more room to fit.</p>
+<p>If the paragraph is missing from both lists, changing the weights won't help. One way to find out whether you're discarding it too early is to increase <code>--candidate-k</code> from 50 to 100. For the individual searches, set <code>--top-k</code> to 100 as well so you can inspect the full lists. If the paragraph now appears, rerun the hybrid query with <code>--candidate-k 100 --top-k 5</code>. This lets you check whether considering more candidates actually improves what goes into the prompt.</p>
+<p>It's also worth reading the indexed text alongside the original document. Suppose a troubleshooting guide uses an error message as a section heading and explains how to fix it in the paragraph below. If the heading ends up at the end of one chunk and the instructions at the beginning of the next, searching for the exact error message can give you a perfectly good match that leaves out the entire solution. Before changing the way you split the documents and rebuilding the index, you can try <code>--expand 1</code> to see whether including the neighboring chunks helps. Bear in mind that you're now sending more text to the LLM even though the number of ranked results hasn't changed.</p>
+<p>There's a limit to what we can conclude from the 24 queries in this article. We used the same hand-written queries to compare the settings and report the results, and we've seen how a passage can get full credit for mentioning the right option while advising us to do the opposite of what we asked. For a production system, I'd set aside a separate set of questions before tuning anything. Once I'd picked a configuration, I'd compare it with the original on those questions and have someone familiar with the documentation judge whether the returned passages contained enough information to answer each one.</p>
+<h2 id="conclusion" tabindex="-1"><a class="header-anchor" href="#conclusion">Conclusion</a></h2>
+<p>With the same 507 document embeddings, switching from default weighted fusion to RRF doubled first-place hits on the plain-English questions from four to eight. Both configurations found the expected option for all twelve questions within the first five results.</p>
+<p>If your interface suggests a single command-line option as the user types, that difference matters. If you're passing five chunks to an LLM, we'd need a separate experiment to find out whether the change improved the answers it generated.</p>
+<p>For the <code>--expand</code> example, we know exactly what changed. Combining the rankings put the instructions in the prompt without increasing our five-chunk budget.</p>
+<p>That's why it's worth looking a little further down the results list before you go to the trouble of changing the embedding model and reindexing your documents. In this case, both searches had already found the answer. We were throwing it away.</p>
+
+  </div>
+</article>
+
+  </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-100 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 mt-20 transition-colors">
+    <div class="max-w-4xl mx-auto px-6 py-12">
+      <div class="text-center text-sm text-gray-600 dark:text-gray-300">
+        Subscribe to the newsletter:
+        <iframe src="https://gaborkoos.substack.com/embed?transparent=1" width="480" height="320" style="border: 0; background: transparent; display: block; margin: 0 auto; width: min(480px, 100%); max-width: 100%;" frameborder="0" scrolling="no"></iframe>
+        <p>&copy; <span id="footer-year"></span> Gabor Koos</p>
+      </div>
+    </div>
+  </footer>
+  <!-- Theme Switcher & Mobile Menu Script -->
+  <script>
+    // Footer year
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+    
+    // Theme switcher logic
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const lightIcon = document.getElementById('theme-toggle-light');
+    const darkIcon = document.getElementById('theme-toggle-dark');
+    function setTheme(mode) {
+      if (mode === 'dark') {
+        root.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        darkIcon.style.display = 'none';
+        lightIcon.style.display = '';
+      } else {
+        root.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        darkIcon.style.display = '';
+        lightIcon.style.display = 'none';
+      }
+    }
+    // Initial theme
+    const userTheme = localStorage.getItem('theme');
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (userTheme === 'dark' || (!userTheme && systemDark)) {
+      setTheme('dark');
+    } else {
+      setTheme('light');
+    }
+    // Button is always visible; only icons are toggled
+    themeToggle.addEventListener('click', () => {
+      if (root.classList.contains('dark')) {
+        setTheme('light');
+      } else {
+        setTheme('dark');
+      }
+    });
+
+    // Mobile menu toggle
+    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    
+    mobileMenuToggle.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (isHidden) {
+        mobileMenu.classList.remove('hidden');
+        mobileMenu.classList.add('flex');
+        hamburgerIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+      } else {
+        mobileMenu.classList.add('hidden');
+        mobileMenu.classList.remove('flex');
+        hamburgerIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('pre code').forEach(function (codeBlock) {
+    var pre = codeBlock.parentNode;
+    pre.style.position = 'relative';
+    pre.style.overflow = 'auto';
+
+    var button = document.createElement('button');
+    button.className = 'copy-btn';
+    button.type = 'button';
+    button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    button.style = 'position:absolute;top:0.2em;right:0.2em;padding:0.05em 0.05em;width:1.2em;height:1.2em;display:flex;align-items:center;justify-content:center;background:#eee;border-radius:0.2em;border:none;cursor:pointer;z-index:1;opacity:0.7;box-shadow:0 2px 8px rgba(0,0,0,0.08);transition:opacity 0.2s;pointer-events:auto;';
+    button.onmouseenter = function() { button.style.opacity = '1'; };
+    button.onmouseleave = function() { button.style.opacity = '0.7'; };
+    pre.appendChild(button);
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(codeBlock.innerText);
+      var original = button.innerHTML;
+      button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      setTimeout(function () {
+        button.innerHTML = original;
+      }, 1200);
+    });
+  });
+});
+</script>
+
+</body>
+</html>

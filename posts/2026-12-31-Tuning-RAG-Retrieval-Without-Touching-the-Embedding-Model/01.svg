@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="550" viewBox="0 0 800 550" role="img" aria-labelledby="title desc">
+  <title id="title">How the --expand example reached fourth place</title>
+  <desc id="desc">The same query returns the example seventh in keyword search and fourteenth in vector search. Hybrid search combines up to 50 candidates from each list before returning five chunks. The example ranks fourth.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; fill: #142e43 }
+    .label { font-size: 21px; font-weight: bold }
+    .note { font-size: 19px; fill: #425d70 }
+    .mono { font: bold 22px Consolas, monospace; fill: #006357 }
+    .rank { font-size: 32px; font-weight: bold; fill: #006357 }
+    .wire { fill: none; stroke: #526f80; stroke-width: 2.5; stroke-linejoin: round }
+    .card { fill: white; stroke: #b8cbd4; stroke-width: 1.5 }
+  </style>
+  <rect width="800" height="550" rx="18" fill="#f3f7fa"/>
+  <g class="wire">
+    <path d="M400 76V103H210V133M400 103H590V133"/>
+    <path d="M210 266V302H590V266M400 302V331M400 397V421H536V451"/>
+  </g>
+  <g fill="#526f80">
+    <path d="M203 123h14l-7 11zM583 123h14l-7 11zM393 321h14l-7 11zM529 441h14l-7 11z"/>
+  </g>
+  <rect x="42" y="20" width="716" height="56" rx="10" fill="#142e43"/>
+  <text x="400" y="55" style="fill:white;font-size:21px">Can I read the paragraphs on either side of a search hit?</text>
+  <g class="card">
+    <rect x="42" y="134" width="336" height="132" rx="12"/>
+    <rect x="422" y="134" width="336" height="132" rx="12"/>
+  </g>
+  <text x="210" y="168" class="label">Keyword search</text>
+  <text x="590" y="168" class="label">Vector search</text>
+  <text x="210" y="197" class="note">50 candidates</text>
+  <text x="590" y="197" class="note">50 candidates</text>
+  <text x="174" y="242" class="mono">--expand</text>
+  <text x="287" y="244" class="rank">#7</text>
+  <text x="550" y="242" class="mono">--expand</text>
+  <text x="666" y="244" class="rank">#14</text>
+  <rect x="166" y="332" width="468" height="65" rx="12" fill="#dae6ef"/>
+  <text x="400" y="358" class="label">Weighted fusion</text>
+  <text x="400" y="384" class="note">70% keyword + 30% vector</text>
+  <g class="card">
+    <rect x="42" y="452" width="124" height="72" rx="10"/>
+    <rect x="178" y="452" width="124" height="72" rx="10"/>
+    <rect x="314" y="452" width="124" height="72" rx="10"/>
+    <rect x="634" y="452" width="124" height="72" rx="10"/>
+  </g>
+  <rect x="450" y="452" width="172" height="72" rx="10" fill="#006357"/>
+  <g class="label">
+    <text x="104" y="496">#1</text><text x="240" y="496">#2</text>
+    <text x="376" y="496">#3</text><text x="696" y="496">#5</text>
+    <text x="536" y="480" style="fill:white">#4</text>
+    <text x="536" y="508" class="mono" style="fill:white">--expand</text>
+  </g>
+</svg>

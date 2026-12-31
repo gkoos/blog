@@ -2067,5 +2067,25 @@
         
       </item>
     
+      <item>
+        <title>Tuning RAG Retrieval Without Touching the Embedding Model</title>
+        <link>https://blog.gaborkoos.com/posts/2026-12-31-Tuning-RAG-Retrieval-Without-Touching-the-Embedding-Model/</link>
+        <guid>https://blog.gaborkoos.com/posts/2026-12-31-Tuning-RAG-Retrieval-Without-Touching-the-Embedding-Model/</guid>
+        <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+
+        <description>Compare keyword and vector search across 24 queries and see how hybrid ranking changes which passages reach an LLM without reindexing your documents.</description>
+        
+        <category>tutorials</category>
+        
+        <category>artificial intelligence</category>
+        
+        <category>RAG</category>
+        
+        <category>embeddings</category>
+        
+        <category>hybrid search</category>
+        
+      </item>
+    
   </channel>
 </rss>
