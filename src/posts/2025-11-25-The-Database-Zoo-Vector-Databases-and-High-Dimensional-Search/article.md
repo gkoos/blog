@@ -619,6 +619,8 @@ Output:
 
 By following this workflow, engineers can build production-grade semantic search engines, recommendation systems, or retrieval-augmented applications using vector databases like Milvus, Pinecone, or FAISS.
 
+How often do the first five results contain the information the user needs? In [Tuning RAG Retrieval Without Touching the Embedding Model](/posts/2026-12-31-Tuning-RAG-Retrieval-Without-Touching-the-Embedding-Model/), I compare vector search with BM25 and show how combining the two rankings changes which passages reach the LLM.
+
 ## Conclusion
 
 Vector databases are purpose-built engines designed for high-dimensional search, enabling fast and accurate similarity queries over massive datasets. By combining efficient storage, indexing structures like HNSW or IVF, and optimized query execution, they handle workloads that general-purpose databases struggle with.

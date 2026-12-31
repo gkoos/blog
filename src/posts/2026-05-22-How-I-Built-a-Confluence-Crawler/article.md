@@ -125,6 +125,8 @@ A stronger pipeline should chunk by semantic boundaries: headings, sections, and
 
 Another important step is retrieval strategy. Hybrid retrieval often works better than pure vector search for operational docs, because exact keywords (service names, env vars, incident IDs) matter. A good pipeline can combine lexical and semantic retrieval, then rerank with contextual scoring.
 
+I explored this in [Tuning RAG Retrieval Without Touching the Embedding Model](/posts/2026-12-31-Tuning-RAG-Retrieval-Without-Touching-the-Embedding-Model/). Using the same set of documents, I compared six retrieval configurations to see how often the passage I was looking for made it into the first five results.
+
 There is also room for change-aware indexing: when the mirror updates, only re-embed affected chunks and keep stable identifiers so downstream stores do not churn unnecessarily.
 
 In other words, mirroring Confluence to Markdown is not the final destination. It is the foundation. Once that foundation is reliable, higher-level knowledge workflows become much easier to build correctly.
